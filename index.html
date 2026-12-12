@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Hanaafia Farm" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <title>HANAAFIA FARM — Pembukuan Susu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-active {
+      background-color: #059669;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- HEADER RINGKAS & BERSIH -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">HANAAFIA FARM</h1>
+        <p class="text-xs text-slate-500">Pembukuan Susu Kambing • 250 ml</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <div class="relative">
+            <select id="monthOnlyFilter" aria-label="Pilih Bulan"
+              class="appearance-none bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm pl-3 pr-7 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+
+          <div class="relative">
+            <select id="yearOnlyFilter" aria-label="Pilih Tahun"
+              class="appearance-none bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm pl-3 pr-7 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <button onclick="openModal()"
+          class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+          <span>Catat</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4 KARTU INTI -->
+  <section class="max-w-5xl mx-auto px-4 pt-5">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90">
+        <p class="text-xs font-semibold text-slate-500">Sisa Stok Susu</p>
+        <p id="cardStock" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">311 botol</p>
+        <p id="cardStockSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Masuk 1.924 - Terjual 1.613</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90">
+        <p class="text-xs font-semibold text-slate-500">Total Penjualan</p>
+        <p id="cardSales" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">Rp11.335.625</p>
+        <p id="cardSalesSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Omzet penjualan bulan ini</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90">
+        <p class="text-xs font-semibold text-slate-500">Keuntungan Bersih</p>
+        <p id="cardProfit" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Rp2.262.500</p>
+        <p id="cardProfitSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Sesuai rumus pembukuan</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90">
+        <p class="text-xs font-semibold text-slate-500">Uang yang Ada</p>
+        <p id="cardCash" class="text-xl sm:text-2xl font-extrabold text-sky-700 mt-1">Rp1.912.375</p>
+        <p id="cardCashSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Tertahan kasbon Rp850.750</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVIGASI 4 TAB UTAMA -->
+  <nav class="max-w-5xl mx-auto px-4 pt-5">
+    <div class="bg-white p-1 rounded-2xl border border-slate-200 grid grid-cols-4 gap-1">
+      <button id="btnTab-harian" onclick="switchTab('harian')"
+        class="tab-active py-2.5 px-2 rounded-xl font-bold text-[11px] sm:text-sm transition truncate">
+        Catatan Harian
+      </button>
+      <button id="btnTab-ringkasan" onclick="switchTab('ringkasan')"
+        class="text-slate-600 hover:bg-slate-50 py-2.5 px-2 rounded-xl font-bold text-[11px] sm:text-sm transition truncate">
+        Ringkasan
+      </button>
+      <button id="btnTab-kasbon" onclick="switchTab('kasbon')"
+        class="text-slate-600 hover:bg-slate-50 py-2.5 px-2 rounded-xl font-bold text-[11px] sm:text-sm transition truncate">
+        Kasbon
+      </button>
+      <button id="btnTab-backup" onclick="switchTab('backup')"
+        class="text-slate-600 hover:bg-slate-50 py-2.5 px-2 rounded-xl font-bold text-[11px] sm:text-sm transition truncate">
+        Cadangkan Data
+      </button>
+    </div>
+  </nav>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-5xl mx-auto px-4 pt-4">
+
+    <!-- ==================== TAB 1: CATATAN HARIAN ==================== -->
+    <div id="view-harian" class="space-y-4">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="searchInput" oninput="render()"
+            placeholder="Cari keterangan (contoh: Mi Hasan, Jana, Kandang)..."
+            class="w-full pl-9 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+        </div>
+        <select id="categoryFilter" onchange="render()"
+          class="sm:w-52 px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="ALL">Semua Catatan</option>
+          <option value="sale">Penjualan (Semua)</option>
+          <option value="kasbon_only">Penjualan Kasbon Saja</option>
+          <option value="stock_in">Susu Masuk</option>
+          <option value="non_sale">Non-Jual (Cempe/Susut)</option>
+          <option value="consign">Titip Toko (Annazah)</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+          <span id="tableInfoTitle" class="text-xs sm:text-sm font-bold text-slate-700">Daftar Transaksi Januari 2026</span>
+          <span id="tableInfoCount" class="text-xs text-slate-500">141 baris</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 font-bold bg-slate-50/40">
+                <th class="py-3 px-3.5 whitespace-nowrap">Tanggal</th>
+                <th class="py-3 px-3.5">Keterangan</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Masuk</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Terjual</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Harga</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Total</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Bayar</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dailyTableBody" class="divide-y divide-slate-100">
+              <!-- Diisi JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: RINGKASAN ==================== -->
+    <div id="view-ringkasan" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+
+        <!-- KIRI: DATA KESELURUHAN (DIPISAH RAPI: STOK SUSU vs UANG & MODAL) -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+          <div class="pb-2.5 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-slate-900">
+              Data Keseluruhan (<span class="monthLabelText">Januari 2026</span>)
+            </h2>
+          </div>
+
+          <!-- Sub-bagian 1: Stok Susu -->
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 mb-1.5">Arus Stok Susu</p>
+            <dl id="overallStockList" class="divide-y divide-slate-100 text-sm bg-slate-50/60 rounded-xl px-3.5 border border-slate-100">
+              <!-- Diisi JS -->
+            </dl>
+          </div>
+
+          <!-- Sub-bagian 2: Keuangan & Modal -->
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 mb-1.5">Keuangan &amp; Modal</p>
+            <dl id="overallFinanceList" class="divide-y divide-slate-100 text-sm bg-slate-50/60 rounded-xl px-3.5 border border-slate-100">
+              <!-- Diisi JS -->
+            </dl>
+          </div>
+        </div>
+
+        <!-- KANAN: SISA MODAL & TITIP TOKO (DENGAN TOMBOL BAYAR/SETOR LANGSUNG DI TIAP KARTU) -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Sisa Modal &amp; Titip Toko</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Klik tombol bayar/setor langsung di masing-masing pos</p>
+              </div>
+            </div>
+            <div id="supplierConsignList" class="space-y-3">
+              <!-- Diisi JS -->
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            * Susu Cempe (@ Rp5.625) otomatis tercatat sebagai biaya modal &amp; memotong tagihan Kandang tanpa perlu pelunasan manual akhir bulan.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: KASBON ==================== -->
+    <div id="view-kasbon" class="hidden space-y-5">
+
+      <!-- KARTU UTAMA DAFTAR KASBON -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Rekapan Kasbon Pelanggan</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Hanya transaksi bertanda <strong>Kasbon</strong> yang masuk daftar ini &amp; menahan Uang yang Ada</p>
+          </div>
+          <button onclick="openQuickKasbonPay()"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition">
+            + Bayar Kasbon
+          </button>
+        </div>
+
+        <!-- BAGIAN 1: KASBON PELANGGAN NON-RUTIN (HANYA YANG BELUM RUTIN & SISA > 0) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold text-rose-700 uppercase tracking-wide flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              <span>Kasbon Pelanggan Non-Rutin</span>
+            </h3>
+            <span id="activeDebtCountBadge" class="text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-lg">0 orang</span>
+          </div>
+          <p class="text-xs text-slate-500">Pembeli lepas yang masih punya sisa kasbon. Otomatis hilang saat lunas (Rp0) &amp; tidak dobel dengan Langganan Rutin.</p>
+          <div id="activeDebtCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Diisi JS -->
+          </div>
+        </div>
+
+        <!-- BAGIAN 2: LANGGANAN RUTIN (SELALU STANDBY MESKI RP0) -->
+        <div class="pt-4 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold text-emerald-800 uppercase tracking-wide flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Langganan Rutin (Standby)</span>
+            </h3>
+            <span id="routineCountBadge" class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg">3 orang</span>
+          </div>
+          <p class="text-xs text-slate-500">Pembeli harian/rutin tetap tampil di sini baik sedang ada kasbon maupun sudah lunas (Rp0).</p>
+          <div id="routineCustomerCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Diisi JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL RINCIAN MUTASI KASBON (MUNCUL SAAT KLIK "RINCIAN" PADA KARTU PELANGGAN) -->
+      <div id="ledgerDrawerBox" class="hidden bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="ledgerDrawerTitle" class="text-base font-extrabold text-slate-900">Rincian Mutasi Kasbon</h3>
+              <span id="ledgerDrawerPeriod" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Januari 2026</span>
+            </div>
+            <p id="ledgerDrawerSummary" class="text-xs text-slate-600 mt-1">
+              Awal Rp0 • Ambil Rp0 • Bayar Rp0 • Sisa Rp0
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 sm:flex-initial">
+              <select id="kasbonCustomerSelect" onchange="renderCustomerLedger()" aria-label="Pilih Pelanggan Kasbon"
+                class="w-full sm:w-44 appearance-none bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm pl-3 pr-8 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                <option value="mi hasan">Mi Hasan</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+
+            <button type="button" onclick="copyKasbonWA()"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shrink-0">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Salin WA</span>
+            </button>
+
+            <button type="button" onclick="closeLedgerDrawer()" aria-label="Tutup Rincian"
+              class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                <th class="py-2.5 px-3 whitespace-nowrap">Tanggal</th>
+                <th class="py-2.5 px-3">Keterangan</th>
+                <th class="py-2.5 px-3 text-right">Botol</th>
+                <th class="py-2.5 px-3 text-right">Harga</th>
+                <th class="py-2.5 px-3 text-right">Total</th>
+                <th class="py-2.5 px-3 text-right">Bayar</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap">Sisa Kasbon</th>
+              </tr>
+            </thead>
+            <tbody id="customerLedgerBody" class="divide-y divide-slate-100">
+              <!-- Diisi JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== TAB 4: CADANGKAN DATA & PENGATURAN ==================== -->
+    <div id="view-backup" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+        <div class="pb-3 border-b border-slate-100">
+          <h2 class="text-base font-extrabold text-slate-900">Cadangkan Data &amp; Pengaturan</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Data tersimpan otomatis di memori browser perangkat ini. Unduh file backup secara berkala agar catatan tetap aman.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="exportCSV()"
+            class="p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-left flex items-start gap-3 transition">
+            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="block text-sm font-extrabold text-emerald-950">Export CSV Bulan Ini</span>
+              <span class="block text-xs text-emerald-800/80 mt-0.5">Unduh tabel transaksi bulan aktif dalam format Excel / CSV.</span>
+            </div>
+          </button>
+
+          <button onclick="exportJSON()"
+            class="p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left flex items-start gap-3 transition">
+            <div class="w-9 h-9 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="download" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="block text-sm font-extrabold text-slate-900">Backup Penuh (JSON)</span>
+              <span class="block text-xs text-slate-500 mt-0.5">Simpan seluruh data semua bulan &amp; daftar langganan rutin ke file.</span>
+            </div>
+          </button>
+
+          <label class="p-4 rounded-2xl bg-sky-50/70 hover:bg-sky-100/70 border border-sky-200 text-left flex items-start gap-3 cursor-pointer transition">
+            <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="block text-sm font-extrabold text-sky-950">Restore Data (JSON)</span>
+              <span class="block text-xs text-sky-800/80 mt-0.5">Pulihkan catatan dari file backup JSON yang pernah diunduh.</span>
+            </div>
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+
+          <button onclick="askResetData()"
+            class="p-4 rounded-2xl bg-rose-50/70 hover:bg-rose-100/80 border border-rose-200 text-left flex items-start gap-3 transition">
+            <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="block text-sm font-extrabold text-rose-950">Reset ke Data Awal</span>
+              <span class="block text-xs text-rose-800/80 mt-0.5">Kembalikan pembukuan ke patokan awal Januari 2026.</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== MODAL FORM + CATAT / EDIT ==================== -->
+  <div id="entryModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-xl max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Catat Transaksi</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="entryForm" onsubmit="handleSaveEntry(event)" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="entryId" />
+
+        <!-- Kategori -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Kategori</label>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-cat="sale" onclick="selectCategory('sale')"
+              class="cat-pill py-2 px-2 rounded-xl text-xs font-bold border text-center transition">
+              Penjualan
+            </button>
+            <button type="button" data-cat="stock_in" onclick="selectCategory('stock_in')"
+              class="cat-pill py-2 px-2 rounded-xl text-xs font-bold border text-center transition">
+              Susu Masuk
+            </button>
+            <button type="button" data-cat="non_sale" onclick="selectCategory('non_sale')"
+              class="cat-pill py-2 px-2 rounded-xl text-xs font-bold border text-center transition">
+              Non-Jual
+            </button>
+            <button type="button" data-cat="consign" onclick="selectCategory('consign')"
+              class="cat-pill py-2 px-2 rounded-xl text-xs font-bold border text-center transition">
+              Titip Toko
+            </button>
+          </div>
+        </div>
+
+        <!-- Tanggal -->
+        <div>
+          <label for="entryDate" class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
+          <input type="date" id="entryDate" required
+            class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+        </div>
+
+        <!-- Keterangan + Chip Cepat -->
+        <div>
+          <label id="entryNameLabel" for="entryName" class="block text-xs font-bold text-slate-600 mb-1">Nama Pelanggan / Keterangan</label>
+          <input type="text" id="entryName" list="customerDatalist" required oninput="onNameInputChange()"
+            placeholder="Ketik nama baru atau pilih di bawah..."
+            class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          <datalist id="customerDatalist"></datalist>
+          <div id="presetChips" class="flex flex-wrap gap-1.5 mt-2">
+            <!-- Diisi JS -->
+          </div>
+        </div>
+
+        <!-- Opsi Kasbon & Langganan Rutin (Khusus Penjualan) -->
+        <div id="kasbonOptionsBox" class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 space-y-2">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" id="entryIsKasbon" onchange="onKasbonToggleChange()"
+              class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+            <div>
+              <span class="block text-xs font-extrabold text-slate-800">Catat sebagai Kasbon (Belum Lunas / Hutang)</span>
+              <span class="block text-[11px] text-slate-500">Centang jika pembeli ambil dulu &amp; bayar nanti (menahan Uang yang Ada).</span>
+            </div>
+          </label>
+
+          <label class="flex items-center gap-2.5 cursor-pointer pt-1 border-t border-amber-200/50">
+            <input type="checkbox" id="entryIsRoutine"
+              class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+            <span class="text-xs font-bold text-slate-700">Tandai sebagai Langganan Rutin (Tetap tampil meski Rp0)</span>
+          </label>
+        </div>
+
+        <!-- Jumlah Botol & Harga Satuan -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="entryQtyLabel" for="entryQty" class="block text-xs font-bold text-slate-600 mb-1">Jumlah Terjual (Botol)</label>
+            <input type="number" id="entryQty" min="0" step="1" value="0" oninput="updateFormTotal()"
+              class="w-full px-3.5 py-2.5 text-base font-extrabold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+          <div>
+            <label for="entryHarga" class="block text-xs font-bold text-slate-600 mb-1">Harga Satuan (Rp)</label>
+            <input type="number" id="entryHarga" min="0" step="25" value="0" oninput="updateFormTotal()"
+              class="w-full px-3.5 py-2.5 text-base font-extrabold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+        </div>
+
+        <!-- Total Otomatis -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">Total (Botol × Harga)</span>
+          <span id="entryTotalPreview" class="text-base font-extrabold text-slate-900">Rp0</span>
+        </div>
+
+        <!-- Bayar (Rp) + Tombol Lunas -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="entryBayar" class="block text-xs font-bold text-slate-600">Bayar (Rp)</label>
+            <button type="button" onclick="setBayarLunas()"
+              class="text-xs font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-lg transition">
+              Lunas
+            </button>
+          </div>
+          <input type="number" id="entryBayar" min="0" step="25" value="0"
+            class="w-full px-3.5 py-2.5 text-base font-extrabold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          <p id="bayarHintText" class="text-[11px] text-slate-500 mt-1">Jika bukan Kasbon &amp; Bayar 0, dianggap transaksi tunai lunas.</p>
+        </div>
+
+        <!-- Catatan Opsional -->
+        <div>
+          <label for="entryNote" class="block text-xs font-bold text-slate-600 mb-1">Catatan (Opsional)</label>
+          <input type="text" id="entryNote" placeholder="Contoh: Bayar kasbon, titip toko, dll."
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+        </div>
+
+        <div class="pt-1 flex gap-2">
+          <button type="button" onclick="closeModal()"
+            class="w-1/3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+            Batal
+          </button>
+          <button type="submit"
+            class="w-2/3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI -->
+  <div id="confirmBox" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 border border-slate-200 shadow-xl space-y-4 text-center">
+      <h3 id="confirmHeading" class="text-base font-extrabold text-slate-900">Konfirmasi</h3>
+      <p id="confirmBody" class="text-xs sm:text-sm text-slate-600">Yakin melanjutkan?</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeConfirm()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-slate-700">Batal</button>
+        <button id="confirmOkBtn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 font-bold text-sm text-white">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg">
+    Tersimpan!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONSTANTA & DATA ASLI JANUARI 2026 (PRESISI SESUAI EXCEL)
+    // =========================================================================
+    const STORAGE_KEY = 'hanaafia_farm_v5';
+    const ROUTINE_KEY = 'hanaafia_farm_routine_v4';
+    const HPP = 5625;
+
+    const MONTH_NAMES_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    function formatMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '';
+      const [y, mStr] = ym.split('-');
+      const idx = parseInt(mStr, 10) - 1;
+      return `${MONTH_NAMES_ID[idx] || mStr} ${y}`;
+    }
+
+    function getAvailableMonths(extraMonth = null) {
+      const currentYear = new Date().getFullYear();
+      let maxYear = Math.max(2027, currentYear + 1);
+      entries.forEach(e => {
+        if (e.date && /^\d{4}-\d{2}/.test(e.date)) {
+          const y = parseInt(e.date.slice(0, 4), 10);
+          if (y > maxYear) maxYear = y;
+        }
+      });
+      if (extraMonth && /^\d{4}-\d{2}$/.test(extraMonth)) {
+        const y = parseInt(extraMonth.slice(0, 4), 10);
+        if (y > maxYear) maxYear = y;
+      }
+      const list = [];
+      for (let y = 2026; y <= maxYear; y++) {
+        for (let m = 1; m <= 12; m++) {
+          list.push(`${y}-${String(m).padStart(2, '0')}`);
+        }
+      }
+      return list;
+    }
+
+    function getSelectedMonth() {
+      const mSel = document.getElementById('monthOnlyFilter');
+      const ySel = document.getElementById('yearOnlyFilter');
+      const m = mSel ? mSel.value : '01';
+      const y = ySel ? ySel.value : '2026';
+      return `${y}-${m}`;
+    }
+
+    function getTodayLocalISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function populateMonthFilter(selectedMonth = null) {
+      const mSel = document.getElementById('monthOnlyFilter');
+      const ySel = document.getElementById('yearOnlyFilter');
+      if (!mSel || !ySel) return;
+      const target = selectedMonth || getSelectedMonth() || '2026-01';
+      const months = getAvailableMonths(target);
+      const years = Array.from(new Set(months.map(ym => ym.slice(0, 4))));
+      ySel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      const [targetY, targetM] = target.split('-');
+      ySel.value = years.includes(targetY) ? targetY : '2026';
+      mSel.value = MONTH_NAMES_ID[parseInt(targetM, 10) - 1] ? targetM : '01';
+    }
+
+    const DEFAULT_ROUTINE_CUSTOMERS = ['mi hasan', 'jana', 'mamah'];
+
+    const PRESETS_BY_CAT = {
+      sale: [
+        { name: 'Umum', harga: 10000, isKasbon: false },
+        { name: 'Mi Hasan', harga: 6750, isKasbon: true },
+        { name: 'Jana', harga: 8000, isKasbon: true },
+        { name: 'Mamah', harga: 6750, isKasbon: true },
+        { name: 'Abah', harga: 5625, isKasbon: true },
+        { name: 'Ka Holid', harga: 8000, isKasbon: false }
+      ],
+      stock_in: [
+        { name: 'Kandang', harga: 5625 },
+        { name: 'Cibungur', harga: 5625 }
+      ],
+      non_sale: [
+        { name: 'Susu Cempe', harga: 5625 },
+        { name: 'Bonus', harga: 0 },
+        { name: 'Hilang', harga: 0 },
+        { name: 'Pecah', harga: 0 }
+      ],
+      consign: [
+        { name: 'Annazah', harga: 7500 }
+      ]
+    };
+
+    // Seluruh 141 transaksi asli Januari 2026
+    const INITIAL_JANUARY_DATA = [
+      {"id":"jan-2","date":"2026-01-01","type":"stock_in","name":"Sisa Susu (Stok Awal)","masuk":65,"terjual":0,"harga":0,"total":0,"bayar":0,"note":"Saldo stok awal 1 Jan"},
+      {"id":"jan-3","date":"2026-01-01","type":"stock_in","name":"Kandang","masuk":60,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-4","date":"2026-01-02","type":"stock_in","name":"Cibungur","masuk":80,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-5","date":"2026-01-02","type":"sale","name":"Jana","masuk":0,"terjual":20,"harga":8000,"total":160000,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-6","date":"2026-01-02","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
+      {"id":"jan-7","date":"2026-01-02","type":"sale","name":"Umum","masuk":0,"terjual":15,"harga":10000,"total":150000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-8","date":"2026-01-02","type":"non_sale","name":"Bonus","masuk":0,"terjual":1,"harga":0,"total":0,"bayar":0,"note":""},
+      {"id":"jan-9","date":"2026-01-02","type":"stock_in","name":"Kandang","masuk":55,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-10","date":"2026-01-03","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
+      {"id":"jan-11","date":"2026-01-03","type":"stock_in","name":"Kandang","masuk":70,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-12","date":"2026-01-03","type":"sale","name":"Jana","masuk":0,"terjual":21,"harga":8000,"total":168000,"bayar":160000,"isKasbon":true,"note":""},
+      {"id":"jan-13","date":"2026-01-04","type":"sale","name":"Umum","masuk":0,"terjual":13,"harga":10000,"total":130000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-14","date":"2026-01-04","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
+      {"id":"jan-15","date":"2026-01-04","type":"sale","name":"Jana","masuk":0,"terjual":21,"harga":8000,"total":168000,"bayar":184000,"isKasbon":true,"note":""},
+      {"id":"jan-16","date":"2026-01-04","type":"stock_in","name":"Kandang","masuk":95,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-17","date":"2026-01-05","type":"sale","name":"Umum","masuk":0,"terjual":27,"harga":10000,"total":270000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-18","date":"2026-01-05","type":"consign","name":"Annazah","masuk":0,"terjual":20,"harga":0,"total":0,"bayar":0,"note":"Titip toko (Rp7.500/btl)"},
+      {"id":"jan-19","date":"2026-01-05","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
+      {"id":"jan-20","date":"2026-01-05","type":"sale","name":"Mi Ali Bule","masuk":0,"terjual":10,"harga":10000,"total":100000,"bayar":20000,"isKasbon":false,"note":""},
+      {"id":"jan-21","date":"2026-01-05","type":"sale","name":"Jana","masuk":0,"terjual":9,"harga":8000,"total":72000,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-22","date":"2026-01-05","type":"stock_in","name":"Kandang","masuk":52,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-23","date":"2026-01-06","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":300000,"isKasbon":true,"note":""},
+      {"id":"jan-24","date":"2026-01-06","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
+      {"id":"jan-25","date":"2026-01-06","type":"sale","name":"Umum","masuk":0,"terjual":2,"harga":10000,"total":20000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-26","date":"2026-01-06","type":"sale","name":"Jana","masuk":0,"terjual":18,"harga":8000,"total":144000,"bayar":224000,"isKasbon":true,"note":""},
+      {"id":"jan-27","date":"2026-01-06","type":"sale","name":"Ka Holid","masuk":0,"terjual":4,"harga":8000,"total":32000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-28","date":"2026-01-06","type":"stock_in","name":"Kandang","masuk":100,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-29","date":"2026-01-07","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":245000,"isKasbon":true,"note":""},
+      {"id":"jan-30","date":"2026-01-07","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
+      {"id":"jan-31","date":"2026-01-07","type":"stock_in","name":"Kandang","masuk":71,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-32","date":"2026-01-07","type":"sale","name":"Umum","masuk":0,"terjual":6,"harga":10000,"total":60000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-33","date":"2026-01-07","type":"sale","name":"Jana","masuk":0,"terjual":25,"harga":8000,"total":200000,"bayar":344000,"isKasbon":true,"note":""},
+      {"id":"jan-34","date":"2026-01-08","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":245000,"isKasbon":true,"note":""},
+      {"id":"jan-35","date":"2026-01-08","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-36","date":"2026-01-08","type":"stock_in","name":"Kandang","masuk":79,"terjual":0,"harga":5625,"total":0,"bayar":1700000,"note":""},
+      {"id":"jan-37","date":"2026-01-08","type":"sale","name":"Jana","masuk":0,"terjual":35,"harga":8000,"total":280000,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-38","date":"2026-01-08","type":"sale","name":"Umum","masuk":0,"terjual":13,"harga":10000,"total":130000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-39","date":"2026-01-08","type":"sale","name":"Hasan","masuk":0,"terjual":4,"harga":6750,"total":27000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-40","date":"2026-01-09","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-41","date":"2026-01-09","type":"non_sale","name":"Bonus","masuk":0,"terjual":32,"harga":0,"total":0,"bayar":0,"note":""},
+      {"id":"jan-42","date":"2026-01-09","type":"sale","name":"Umum","masuk":0,"terjual":7,"harga":10000,"total":70000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-43","date":"2026-01-09","type":"stock_in","name":"Kandang","masuk":51,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-44","date":"2026-01-09","type":"sale","name":"Jana","masuk":0,"terjual":16,"harga":8000,"total":128000,"bayar":280000,"isKasbon":true,"note":""},
+      {"id":"jan-45","date":"2026-01-10","type":"sale","name":"Umum","masuk":0,"terjual":4,"harga":10000,"total":40000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-46","date":"2026-01-10","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":2,"harga":5625,"total":11250,"bayar":0,"note":""},
+      {"id":"jan-47","date":"2026-01-10","type":"stock_in","name":"Kandang","masuk":54,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-48","date":"2026-01-11","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":2,"harga":5625,"total":11250,"bayar":0,"note":""},
+      {"id":"jan-49","date":"2026-01-11","type":"stock_in","name":"Kandang","masuk":30,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-50","date":"2026-01-11","type":"non_sale","name":"Bonus","masuk":0,"terjual":5,"harga":0,"total":0,"bayar":0,"note":""},
+      {"id":"jan-51","date":"2026-01-11","type":"sale","name":"Mamah","masuk":0,"terjual":10,"harga":6750,"total":67500,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-52","date":"2026-01-11","type":"sale","name":"Abah","masuk":0,"terjual":20,"harga":5625,"total":112500,"bayar":112500,"isKasbon":true,"note":""},
+      {"id":"jan-53","date":"2026-01-11","type":"sale","name":"Umum","masuk":0,"terjual":9,"harga":10000,"total":90000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-54","date":"2026-01-12","type":"stock_in","name":"Kandang","masuk":74,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-55","date":"2026-01-12","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-56","date":"2026-01-12","type":"sale","name":"Umum","masuk":0,"terjual":5,"harga":10000,"total":50000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-57","date":"2026-01-13","type":"stock_in","name":"Kandang","masuk":32,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-58","date":"2026-01-13","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-59","date":"2026-01-14","type":"sale","name":"Jana","masuk":0,"terjual":34,"harga":8000,"total":272000,"bayar":250000,"isKasbon":true,"note":""},
+      {"id":"jan-60","date":"2026-01-14","type":"sale","name":"Umum","masuk":0,"terjual":12,"harga":10000,"total":120000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-61","date":"2026-01-14","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-62","date":"2026-01-14","type":"stock_in","name":"Kandang","masuk":52,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-63","date":"2026-01-15","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":220000,"isKasbon":true,"note":""},
+      {"id":"jan-64","date":"2026-01-15","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-65","date":"2026-01-15","type":"stock_in","name":"Kandang","masuk":64,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-66","date":"2026-01-15","type":"sale","name":"Umum","masuk":0,"terjual":1,"harga":10000,"total":10000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-67","date":"2026-01-15","type":"sale","name":"Jana","masuk":0,"terjual":8,"harga":8000,"total":64000,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-68","date":"2026-01-16","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-69","date":"2026-01-16","type":"sale","name":"Hasan","masuk":0,"terjual":5,"harga":6750,"total":33750,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-70","date":"2026-01-16","type":"stock_in","name":"Kandang","masuk":51,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-71","date":"2026-01-16","type":"sale","name":"Umum","masuk":0,"terjual":11,"harga":10000,"total":110000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-72","date":"2026-01-17","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":235000,"isKasbon":true,"note":""},
+      {"id":"jan-73","date":"2026-01-17","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-74","date":"2026-01-17","type":"stock_in","name":"Kandang","masuk":89,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-75","date":"2026-01-18","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":220000,"isKasbon":true,"note":""},
+      {"id":"jan-76","date":"2026-01-18","type":"sale","name":"Umum","masuk":0,"terjual":36,"harga":10000,"total":360000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-77","date":"2026-01-18","type":"stock_in","name":"Kandang","masuk":61,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-78","date":"2026-01-18","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-79","date":"2026-01-19","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":245000,"isKasbon":true,"note":""},
+      {"id":"jan-80","date":"2026-01-19","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-81","date":"2026-01-19","type":"stock_in","name":"Kandang","masuk":18,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-82","date":"2026-01-19","type":"sale","name":"Jana","masuk":0,"terjual":18,"harga":8000,"total":144000,"bayar":216000,"isKasbon":true,"note":""},
+      {"id":"jan-83","date":"2026-01-19","type":"consign","name":"Annazah","masuk":0,"terjual":10,"harga":0,"total":0,"bayar":0,"note":"Titip toko (Rp7.500/btl)"},
+      {"id":"jan-84","date":"2026-01-19","type":"sale","name":"Umum","masuk":0,"terjual":1,"harga":10000,"total":10000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-85","date":"2026-01-20","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":180000,"isKasbon":true,"note":""},
+      {"id":"jan-86","date":"2026-01-20","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-87","date":"2026-01-20","type":"sale","name":"Umum","masuk":0,"terjual":10,"harga":10000,"total":100000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-88","date":"2026-01-20","type":"non_sale","name":"Bonus","masuk":0,"terjual":1,"harga":0,"total":0,"bayar":0,"note":""},
+      {"id":"jan-89","date":"2026-01-20","type":"sale","name":"Hasan","masuk":0,"terjual":8,"harga":6750,"total":54000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-90","date":"2026-01-20","type":"sale","name":"Jana","masuk":0,"terjual":26,"harga":8000,"total":208000,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-91","date":"2026-01-20","type":"consign","name":"Annazah","masuk":0,"terjual":30,"harga":0,"total":0,"bayar":0,"note":"Titip toko (Rp7.500/btl)"},
+      {"id":"jan-92","date":"2026-01-20","type":"stock_in","name":"Kandang","masuk":77,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-93","date":"2026-01-21","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":220000,"isKasbon":true,"note":""},
+      {"id":"jan-94","date":"2026-01-21","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":2,"harga":5625,"total":11250,"bayar":0,"note":""},
+      {"id":"jan-95","date":"2026-01-21","type":"stock_in","name":"Kandang","masuk":48,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-96","date":"2026-01-22","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":220000,"isKasbon":true,"note":""},
+      {"id":"jan-97","date":"2026-01-22","type":"stock_in","name":"Kandang","masuk":71,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-98","date":"2026-01-22","type":"sale","name":"Umum","masuk":0,"terjual":30,"harga":10000,"total":300000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-99","date":"2026-01-22","type":"sale","name":"Jana","masuk":0,"terjual":39,"harga":8000,"total":312000,"bayar":352000,"isKasbon":true,"note":""},
+      {"id":"jan-100","date":"2026-01-22","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-101","date":"2026-01-23","type":"stock_in","name":"Kandang","masuk":73,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-102","date":"2026-01-23","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-103","date":"2026-01-24","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-104","date":"2026-01-24","type":"stock_in","name":"Kandang","masuk":27,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-105","date":"2026-01-24","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-106","date":"2026-01-24","type":"sale","name":"Umum","masuk":0,"terjual":9,"harga":10000,"total":90000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-107","date":"2026-01-24","type":"sale","name":"Hasan","masuk":0,"terjual":12,"harga":6750,"total":81000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-108","date":"2026-01-25","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":430000,"isKasbon":true,"note":""},
+      {"id":"jan-109","date":"2026-01-25","type":"sale","name":"Umum","masuk":0,"terjual":8,"harga":10000,"total":80000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-110","date":"2026-01-25","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":2,"harga":5625,"total":11250,"bayar":0,"note":""},
+      {"id":"jan-111","date":"2026-01-25","type":"sale","name":"Mi Usanah","masuk":0,"terjual":112,"harga":10000,"total":1120000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-112","date":"2026-01-25","type":"sale","name":"Jana","masuk":0,"terjual":14,"harga":8000,"total":112000,"bayar":312000,"isKasbon":true,"note":""},
+      {"id":"jan-113","date":"2026-01-25","type":"stock_in","name":"Kandang","masuk":35,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-114","date":"2026-01-25","type":"sale","name":"Ema","masuk":0,"terjual":3,"harga":8000,"total":24000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-115","date":"2026-01-26","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-116","date":"2026-01-26","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-117","date":"2026-01-26","type":"stock_in","name":"Kandang","masuk":69,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-118","date":"2026-01-26","type":"sale","name":"Umum","masuk":0,"terjual":2,"harga":10000,"total":20000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-119","date":"2026-01-26","type":"sale","name":"Jana","masuk":0,"terjual":16,"harga":8000,"total":128000,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-120","date":"2026-01-27","type":"stock_in","name":"Kandang","masuk":45,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-121","date":"2026-01-27","type":"sale","name":"Umum","masuk":0,"terjual":4,"harga":10000,"total":40000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-122","date":"2026-01-27","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-123","date":"2026-01-28","type":"stock_in","name":"Kandang","masuk":56,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-124","date":"2026-01-28","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-125","date":"2026-01-28","type":"sale","name":"Umum","masuk":0,"terjual":9,"harga":10000,"total":90000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-126","date":"2026-01-29","type":"sale","name":"Mi Hasan","masuk":0,"terjual":40,"harga":6750,"total":270000,"bayar":440000,"isKasbon":true,"note":""},
+      {"id":"jan-127","date":"2026-01-29","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
+      {"id":"jan-128","date":"2026-01-29","type":"stock_in","name":"Kandang","masuk":51,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-129","date":"2026-01-29","type":"sale","name":"Jana","masuk":0,"terjual":25,"harga":8000,"total":200000,"bayar":240000,"isKasbon":true,"note":""},
+      {"id":"jan-130","date":"2026-01-30","type":"sale","name":"Mi Hasan","masuk":0,"terjual":28,"harga":6750,"total":189000,"bayar":270000,"isKasbon":true,"note":""},
+      {"id":"jan-131","date":"2026-01-30","type":"stock_in","name":"Kandang","masuk":35,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-132","date":"2026-01-30","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":3,"harga":5625,"total":16875,"bayar":0,"note":""},
+      {"id":"jan-133","date":"2026-01-31","type":"sale","name":"Ka Holid","masuk":0,"terjual":8,"harga":8000,"total":64000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-134","date":"2026-01-31","type":"sale","name":"Umum","masuk":0,"terjual":13,"harga":10000,"total":130000,"bayar":0,"isKasbon":false,"note":""},
+      {"id":"jan-135","date":"2026-01-31","type":"stock_in","name":"Kandang","masuk":34,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
+      {"id":"jan-136","date":"2026-01-31","type":"stock_in","name":"Cibungur","masuk":0,"terjual":0,"harga":5625,"total":0,"bayar":450000,"note":""},
+      {"id":"jan-137","date":"2026-01-31","type":"stock_in","name":"Kandang","masuk":0,"terjual":0,"harga":5625,"total":0,"bayar":7637500,"note":"Pelunasan setelah potong Susu Cempe 119 btl"},
+      {"id":"jan-139","date":"2026-01-31","type":"sale","name":"Mamah","masuk":0,"terjual":3,"harga":6750,"total":20250,"bayar":0,"isKasbon":true,"note":""},
+      {"id":"jan-140","date":"2026-01-31","type":"sale","name":"Janwar","masuk":0,"terjual":10,"harga":8000,"total":80000,"bayar":0,"isKasbon":false,"note":"Rekap akhir bulan"},
+      {"id":"jan-141","date":"2026-01-31","type":"sale","name":"Mamah","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":303750,"isKasbon":true,"note":"Rekap akhir bulan"},
+      {"id":"jan-142","date":"2026-01-31","type":"sale","name":"Jana","masuk":0,"terjual":0,"harga":8000,"total":0,"bayar":200000,"isKasbon":true,"note":"Rekap akhir bulan"},
+      {"id":"jan-143","date":"2026-01-31","type":"non_sale","name":"Hilang","masuk":0,"terjual":58,"harga":0,"total":0,"bayar":0,"note":""}
+    ];
+
+    let entries = [];
+    let routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
+    let activeCategory = 'sale';
+    let confirmAction = null;
+    let currentMonthSummary = null;
+    let selectedLedgerCustomerKey = null;
+
+    // =========================================================================
+    // 2. HELPER FORMAT, NORMALISASI NAMA & STORAGE
+    // =========================================================================
+    function rp(num) {
+      const n = Math.round(Number(num) || 0);
+      return (n < 0 ? '-Rp' : 'Rp') + Math.abs(n).toLocaleString('id-ID');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '-';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toTitleCase(str) {
+      return String(str || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .split(' ')
+        .map(w => w ? (w[0].toUpperCase() + w.slice(1).toLowerCase()) : '')
+        .join(' ');
+    }
+
+    function customerKey(name) {
+      return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function isRoutineCustomer(key) {
+      return routineCustomers.includes(key);
+    }
+
+    function loadData() {
+      try {
+        const rawRoutine = localStorage.getItem(ROUTINE_KEY);
+        if (rawRoutine) {
+          const parsedR = JSON.parse(rawRoutine);
+          if (Array.isArray(parsedR)) {
+            routineCustomers = parsedR.map(customerKey);
+          }
+        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            entries = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal membaca storage:', e);
+      }
+      entries = JSON.parse(JSON.stringify(INITIAL_JANUARY_DATA));
+      routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
+      saveData();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        localStorage.setItem(ROUTINE_KEY, JSON.stringify(routineCustomers));
+      } catch (e) {
+        toast('Gagal menyimpan ke memori browser');
+      }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function toggleRoutineCustomer(key, labelName) {
+      if (isRoutineCustomer(key)) {
+        routineCustomers = routineCustomers.filter(k => k !== key);
+        toast(`${labelName} dipindah dari Langganan Rutin`);
+      } else {
+        routineCustomers.push(key);
+        toast(`${labelName} masuk ke Langganan Rutin`);
+      }
+      saveData();
+      render();
+    }
+
+    // =========================================================================
+    // 3. MESIN PEMBUKUAN & ESTAFET SALDO LINTAS BULAN
+    // =========================================================================
+    function computeMonthSummary(targetMonth) {
+      const allMonths = getAvailableMonths(targetMonth);
+
+      let sisaSusuPrev = 0;
+      let sisaModalPrev = 1884375; // Sisa modal awal Januari 2026
+      let sisaAnnazahPrev = 0;
+
+      // Saldo kasbon awal per pelanggan (lintas bulan)
+      let kasbonPrevByKey = {
+        'mi hasan': 918750 // Saldo akhir Desember 2025
+      };
+      let displayNamesByKey = {
+        'mi hasan': 'Mi Hasan',
+        'jana': 'Jana',
+        'mamah': 'Mamah',
+        'abah': 'Abah'
+      };
+
+      let result = null;
+
+      for (const m of allMonths) {
+        const monthRows = entries.filter(e => (e.date || '').startsWith(m));
+
+        const stokAwalCarry = (m === '2026-01') ? 0 : sisaSusuPrev;
+        const sisaModalAwal = sisaModalPrev;
+        const annazahAwal = sisaAnnazahPrev;
+
+        let masukRowsSum = 0;
+        let terjualSum = 0;
+        let totalPenjualan = 0;
+
+        let cibungurQty = 0, cibungurBayar = 0;
+        let kandangQty = 0, kandangBayar = 0;
+        let annazahQty = 0, annazahBayar = 0;
+        let cempeQty = 0, cempeBayar = 0;
+        let rugiQty = 0;
+
+        const custMap = {};
+        const ensureCust = (key, rawName) => {
+          if (!custMap[key]) {
+            const label = displayNamesByKey[key] || toTitleCase(rawName || key);
+            displayNamesByKey[key] = label;
+            const awal = kasbonPrevByKey[key] || 0;
+            custMap[key] = {
+              key,
+              name: label,
+              awal,
+              qty: 0,
+              total: 0,
+              bayar: 0,
+              sisa: awal,
+              ledger: []
+            };
+          }
+          return custMap[key];
+        };
+
+        // Bawa semua pelanggan yang punya saldo bulan lalu ATAU termasuk Langganan Rutin
+        const seedKeys = new Set([
+          ...Object.keys(kasbonPrevByKey),
+          ...routineCustomers
+        ]);
+        seedKeys.forEach(k => {
+          if ((kasbonPrevByKey[k] || 0) !== 0 || isRoutineCustomer(k)) {
+            ensureCust(k, displayNamesByKey[k]);
+          }
+        });
+
+        monthRows.forEach(r => {
+          const masuk = Number(r.masuk) || 0;
+          const terjual = Number(r.terjual) || 0;
+          const harga = Number(r.harga) || 0;
+          const total = Number(r.total) || 0;
+          const bayar = Number(r.bayar) || 0;
+          const key = customerKey(r.name);
+
+          masukRowsSum += masuk;
+          terjualSum += terjual;
+
+          if (r.type === 'sale' || key === 'susu cempe') {
+            totalPenjualan += total;
+          }
+
+          if (key === 'cibungur') {
+            cibungurQty += masuk;
+            cibungurBayar += bayar;
+          } else if (key === 'kandang') {
+            kandangQty += masuk;
+            kandangBayar += bayar;
+          } else if (key === 'annazah') {
+            annazahQty += terjual;
+            annazahBayar += bayar;
+            rugiQty += terjual;
+          } else if (key === 'susu cempe') {
+            cempeQty += terjual;
+            cempeBayar += bayar;
+          }
+
+          if (key === 'hilang' || key === 'bonus' || key === 'pecah') {
+            rugiQty += terjual;
+          }
+
+          if (r.type === 'sale' && r.isKasbon === true && key && key !== 'umum') {
+            const cObj = ensureCust(key, r.name);
+            cObj.qty += terjual;
+            cObj.total += total;
+            cObj.bayar += bayar;
+            cObj.sisa = cObj.sisa + total - bayar;
+            cObj.ledger.push({
+              date: r.date,
+              name: r.name,
+              note: r.note || '',
+              qty: terjual,
+              harga,
+              total,
+              bayar,
+              sisa: cObj.sisa
+            });
+          }
+        });
+
+        // Susu Cempe otomatis potong tagihan Kandang
+        const cempeNilaiModal = cempeQty * HPP;
+        const cempePotongKandang = cempeNilaiModal + cempeBayar;
+
+        const barangMasuk = stokAwalCarry + masukRowsSum;
+        const sisaSusu = barangMasuk - terjualSum;
+        const pembayaranModal = cibungurBayar + kandangBayar + cempePotongKandang;
+        const modal = (terjualSum * HPP) + sisaModalAwal - pembayaranModal;
+        const keuntungan = sisaModalAwal + totalPenjualan + annazahBayar - pembayaranModal - modal;
+
+        const sisaCibungur = (cibungurQty * HPP) - cibungurBayar;
+        const sisaKandang = (kandangQty * HPP) - kandangBayar - cempePotongKandang;
+        const tagihanAnnazah = annazahQty * 7500;
+        const sisaAnnazah = annazahAwal + tagihanAnnazah - annazahBayar;
+        const sisaCempe = 0;
+
+        const kerugian = rugiQty * HPP;
+
+        const customerList = Object.values(custMap).sort((a, b) => {
+          if (a.key === 'mi hasan') return -1;
+          if (b.key === 'mi hasan') return 1;
+          return (b.sisa - a.sisa) || a.name.localeCompare(b.name);
+        });
+
+        const sisaKasbonHasan = custMap['mi hasan'] ? custMap['mi hasan'].sisa : 0;
+        const totalKasbonAktif = customerList.reduce((acc, c) => acc + (c.sisa > 0 ? c.sisa : 0), 0);
+
+        const uangYangAda = sisaModalAwal + totalPenjualan + annazahBayar - pembayaranModal - totalKasbonAktif;
+
+        const summary = {
+          month: m,
+          rows: monthRows,
+          stokAwalCarry,
+          barangMasuk,
+          terjual: terjualSum,
+          sisaSusu,
+          sisaModalAwal,
+          totalPenjualan,
+          pembayaranModal,
+          modal,
+          keuntungan,
+          sisaKasbonHasan,
+          totalKasbonAktif,
+          kerugian,
+          uangYangAda,
+          suppliers: {
+            cibungur: { qty: cibungurQty, bayar: cibungurBayar, sisa: sisaCibungur },
+            kandang: { qty: kandangQty, bayar: kandangBayar, potongCempe: cempePotongKandang, sisa: sisaKandang },
+            annazah: { qty: annazahQty, tagihan: tagihanAnnazah, bayar: annazahBayar, sisa: sisaAnnazah },
+            cempe: { qty: cempeQty, nilai: cempeNilaiModal, sisa: sisaCempe }
+          },
+          customerList,
+          custMap
+        };
+
+        if (m === targetMonth) {
+          result = summary;
+          break;
+        }
+
+        // Estafet saldo ke bulan berikutnya
+        sisaSusuPrev = sisaSusu;
+        sisaModalPrev = modal;
+        sisaAnnazahPrev = sisaAnnazah;
+
+        const nextKasbon = {};
+        customerList.forEach(c => {
+          nextKasbon[c.key] = c.sisa;
+        });
+        kasbonPrevByKey = nextKasbon;
+      }
+
+      return result;
+    }
+
+    // =========================================================================
+    // 4. RENDER TAMPILAN
+    // =========================================================================
+    function render() {
+      const m = getSelectedMonth();
+      const label = formatMonthLabel(m);
+      const data = computeMonthSummary(m);
+      currentMonthSummary = data;
+
+      document.getElementById('cardStock').textContent = `${data.sisaSusu.toLocaleString('id-ID')} botol`;
+      document.getElementById('cardStockSub').textContent = `Masuk ${data.barangMasuk.toLocaleString('id-ID')} - Terjual ${data.terjual.toLocaleString('id-ID')}`;
+
+      document.getElementById('cardSales').textContent = rp(data.totalPenjualan);
+      document.getElementById('cardProfit').textContent = rp(data.keuntungan);
+      document.getElementById('cardCash').textContent = rp(data.uangYangAda);
+      document.getElementById('cardCashSub').textContent = `Tertahan kasbon ${rp(data.totalKasbonAktif)}`;
+
+      document.querySelectorAll('.monthLabelText').forEach(el => el.textContent = label);
+
+      updateCustomerDatalist(data);
+      renderDailyTable(data, label);
+      renderSummaryView(data);
+      renderKasbonView(data);
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateCustomerDatalist(data) {
+      const names = new Set(['Umum', 'Mi Hasan', 'Jana', 'Mamah', 'Abah', 'Ka Holid', 'Mi Usanah', 'Kandang', 'Cibungur', 'Susu Cempe', 'Bonus', 'Hilang', 'Annazah']);
+      entries.forEach(e => {
+        if (e.name) names.add(e.name.trim());
+      });
+      if (data && data.customerList) {
+        data.customerList.forEach(c => names.add(c.name));
+      }
+      const dl = document.getElementById('customerDatalist');
+      if (dl) {
+        dl.innerHTML = Array.from(names).map(n => `<option value="${esc(n)}"></option>`).join('');
+      }
+    }
+
+    function renderDailyTable(data, label) {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const cat = document.getElementById('categoryFilter').value;
+
+      const filtered = data.rows.filter(r => {
+        if (cat === 'kasbon_only') {
+          if (!(r.type === 'sale' && r.isKasbon === true)) return false;
+        } else if (cat !== 'ALL' && r.type !== cat) {
+          return false;
+        }
+        if (q && !(r.name || '').toLowerCase().includes(q) && !(r.note || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('tableInfoTitle').textContent = `Daftar Transaksi ${label}`;
+      document.getElementById('tableInfoCount').textContent = `${filtered.length} baris`;
+
+      const tbody = document.getElementById('dailyTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 px-4 text-center text-slate-400 text-sm">
+              Belum ada catatan pada bulan ${label}. Tekan <strong>+ Catat</strong> di kanan atas untuk mulai menginput.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const badgeMap = {
+        sale: 'bg-emerald-50 text-emerald-700',
+        stock_in: 'bg-sky-50 text-sky-700',
+        non_sale: 'bg-amber-50 text-amber-700',
+        consign: 'bg-purple-50 text-purple-700'
+      };
+
+      tbody.innerHTML = filtered.map(r => {
+        const kasbonBadge = (r.type === 'sale' && r.isKasbon === true)
+          ? `<span class="ml-1 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Kasbon</span>`
+          : '';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-2.5 px-3.5 text-slate-600 whitespace-nowrap">${fmtDate(r.date)}</td>
+            <td class="py-2.5 px-3.5">
+              <span class="font-bold text-slate-900">${esc(r.name)}</span>
+              <span class="ml-1 inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded ${badgeMap[r.type] || 'bg-slate-100 text-slate-600'}">
+                ${r.type === 'sale' ? 'Jual' : r.type === 'stock_in' ? 'Masuk' : r.type === 'consign' ? 'Titip' : 'Non-Jual'}
+              </span>
+              ${kasbonBadge}
+              ${r.note ? `<span class="block text-[11px] text-slate-400">${esc(r.note)}</span>` : ''}
+            </td>
+            <td class="py-2.5 px-3 text-right font-semibold ${r.masuk > 0 ? 'text-sky-700' : 'text-slate-300'}">${r.masuk > 0 ? r.masuk : '-'}</td>
+            <td class="py-2.5 px-3 text-right font-semibold ${r.terjual > 0 ? 'text-slate-800' : 'text-slate-300'}">${r.terjual > 0 ? r.terjual : '-'}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600 whitespace-nowrap">${r.harga > 0 ? rp(r.harga) : '-'}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${r.total > 0 ? rp(r.total) : '-'}</td>
+            <td class="py-2.5 px-3 text-right font-semibold ${r.bayar > 0 ? 'text-emerald-700' : 'text-slate-300'} whitespace-nowrap">${r.bayar > 0 ? rp(r.bayar) : '-'}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button onclick="openModal(null, '${esc(r.id)}')" class="text-slate-500 hover:text-emerald-700 font-semibold text-xs px-1.5 py-1">Edit</button>
+              <button onclick="askDelete('${esc(r.id)}')" class="text-slate-400 hover:text-rose-600 font-semibold text-xs px-1.5 py-1">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSummaryView(data) {
+      // Sub-bagian 1: Stok Susu
+      const stockItems = [
+        { label: 'Stok Awal / Carry Over', val: `${data.stokAwalCarry.toLocaleString('id-ID')} botol` },
+        { label: 'Barang Masuk', val: `${data.barangMasuk.toLocaleString('id-ID')} botol` },
+        { label: 'Terjual', val: `${data.terjual.toLocaleString('id-ID')} botol` },
+        { label: 'Sisa Susu', val: `${data.sisaSusu.toLocaleString('id-ID')} botol`, bold: true }
+      ];
+
+      document.getElementById('overallStockList').innerHTML = stockItems.map(it => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <dt class="text-slate-600 text-xs sm:text-sm">${it.label}</dt>
+          <dd class="text-xs sm:text-sm text-right whitespace-nowrap ${it.bold ? 'font-extrabold text-slate-900' : 'font-semibold text-slate-800'}">${it.val}</dd>
+        </div>
+      `).join('');
+
+      // Sub-bagian 2: Keuangan & Modal (4 angka atas tetap ada, Kasbon Mi Hasan dilepas karena ada di tab Kasbon)
+      const financeItems = [
+        { label: 'Sisa Modal Awal', val: rp(data.sisaModalAwal) },
+        { label: 'Total Penjualan', val: rp(data.totalPenjualan), green: true },
+        { label: 'Pembayaran Modal', val: rp(data.pembayaranModal) },
+        { label: 'Modal', val: rp(data.modal) },
+        { label: 'Keuntungan', val: rp(data.keuntungan), bold: true },
+        { label: 'Total Seluruh Kasbon Aktif', val: rp(data.totalKasbonAktif), red: data.totalKasbonAktif > 0 },
+        { label: 'Kerugian (Hilang+Bonus+Pecah+Annazah)', val: rp(data.kerugian), red: data.kerugian > 0 },
+        { label: 'Uang yang Ada', val: rp(data.uangYangAda), bold: true, blue: true }
+      ];
+
+      document.getElementById('overallFinanceList').innerHTML = financeItems.map(it => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <dt class="text-slate-600 text-xs sm:text-sm">${it.label}</dt>
+          <dd class="text-xs sm:text-sm text-right whitespace-nowrap ${it.bold ? 'font-extrabold' : 'font-semibold'} ${it.green ? 'text-emerald-700' : it.red ? 'text-rose-600' : it.blue ? 'text-sky-700' : 'text-slate-900'}">${it.val}</dd>
+        </div>
+      `).join('');
+
+      // Kartu Kanan: Sisa Modal & Titip Toko (dengan tombol bayar/setor langsung di tiap kartu)
+      const sup = data.suppliers;
+      const itemsB = [
+        {
+          title: 'Cibungur',
+          sub: `Masuk: ${sup.cibungur.qty} botol × ${rp(HPP)} = ${rp(sup.cibungur.qty * HPP)}`,
+          paid: `Dibayar: ${rp(sup.cibungur.bayar)}`,
+          sisaPos: sup.cibungur.sisa > 0,
+          sisaText: sup.cibungur.sisa > 0 ? rp(sup.cibungur.sisa) : 'Lunas',
+          actionBtn: `<button type="button" onclick="openQuickSupplierPay('stock_in', 'Cibungur', ${HPP}, ${Math.max(0, sup.cibungur.sisa)})" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition">+ Bayar</button>`
+        },
+        {
+          title: 'Kandang',
+          sub: `Masuk Full: ${sup.kandang.qty.toLocaleString('id-ID')} botol × ${rp(HPP)} = ${rp(sup.kandang.qty * HPP)}`,
+          paid: `Bayar Riil: ${rp(sup.kandang.bayar)} • Potong Cempe (${sup.cempe.qty.toLocaleString('id-ID')} btl): ${rp(sup.kandang.potongCempe)}`,
+          sisaPos: sup.kandang.sisa > 0,
+          sisaText: sup.kandang.sisa > 0 ? rp(sup.kandang.sisa) : 'Lunas',
+          actionBtn: `<button type="button" onclick="openQuickSupplierPay('stock_in', 'Kandang', ${HPP}, ${Math.max(0, sup.kandang.sisa)})" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition">+ Bayar</button>`
+        },
+        {
+          title: 'Titip Toko (Annazah)',
+          sub: `Keluar: ${sup.annazah.qty} botol • Tagihan: ${rp(sup.annazah.tagihan)}`,
+          paid: `Dibayar: ${rp(sup.annazah.bayar)}`,
+          sisaPos: sup.annazah.sisa > 0,
+          sisaText: sup.annazah.sisa > 0 ? rp(sup.annazah.sisa) : 'Lunas',
+          actionBtn: `<button type="button" onclick="openQuickSupplierPay('consign', 'Annazah', 7500, ${Math.max(0, sup.annazah.sisa)})" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2.5 py-1 rounded-lg transition">+ Setor</button>`
+        },
+        {
+          title: 'Susu Cempe (Otomatis Potong Kandang)',
+          sub: `Pengambilan Full: ${sup.cempe.qty.toLocaleString('id-ID')} botol × ${rp(HPP)} = ${rp(sup.cempe.nilai)}`,
+          paid: 'Tercatat penuh & langsung memotong tagihan Kandang',
+          sisaPos: false,
+          sisaText: 'Lunas (Potong Kandang)',
+          actionBtn: ''
+        }
+      ];
+
+      document.getElementById('supplierConsignList').innerHTML = itemsB.map(it => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-900 text-sm">${it.title}</p>
+            <p class="text-xs text-slate-500 mt-0.5">${it.sub}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${it.paid}</p>
+          </div>
+          <div class="text-right shrink-0 flex flex-col items-end">
+            <span class="text-[11px] text-slate-400 block">Status / Sisa</span>
+            <strong class="text-xs sm:text-sm ${it.sisaPos ? 'text-rose-600' : 'text-emerald-700'}">${it.sisaText}</strong>
+            ${it.actionBtn}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderKasbonView(data) {
+      // BAGIAN 1: KASBON NON-RUTIN (Hanya pelanggan non-rutin yang sisa > 0 — ANTI DOBEL!)
+      const nonRoutineDebtList = data.customerList.filter(c => !isRoutineCustomer(c.key) && c.sisa > 0);
+      document.getElementById('activeDebtCountBadge').textContent = `${nonRoutineDebtList.length} orang`;
+
+      const activeDebtContainer = document.getElementById('activeDebtCards');
+      if (nonRoutineDebtList.length === 0) {
+        activeDebtContainer.innerHTML = `
+          <div class="col-span-full p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80 text-center text-xs text-emerald-800 font-semibold">
+            Tidak ada kasbon pelanggan non-rutin yang aktif bulan ini.
+          </div>
+        `;
+      } else {
+        activeDebtContainer.innerHTML = nonRoutineDebtList.map(cc => renderCustomerCard(cc)).join('');
+      }
+
+      // BAGIAN 2: LANGGANAN RUTIN (Selalu tampil meski saldo <= 0)
+      const routineList = data.customerList.filter(c => isRoutineCustomer(c.key));
+      document.getElementById('routineCountBadge').textContent = `${routineList.length} orang`;
+
+      const routineContainer = document.getElementById('routineCustomerCards');
+      if (routineList.length === 0) {
+        routineContainer.innerHTML = `
+          <div class="col-span-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+            Belum ada pelanggan yang ditandai sebagai Langganan Rutin.
+          </div>
+        `;
+      } else {
+        routineContainer.innerHTML = routineList.map(cc => renderCustomerCard(cc)).join('');
+      }
+
+      // Siapkan pilihan pelanggan di dropdown Rincian Mutasi
+      const ledgerCandidates = data.customerList.filter(c =>
+        c.sisa !== 0 || isRoutineCustomer(c.key) || c.ledger.length > 0
+      );
+      const sel = document.getElementById('kasbonCustomerSelect');
+      const selectOptions = ledgerCandidates.length > 0 ? ledgerCandidates : [{ key: 'mi hasan', name: 'Mi Hasan' }];
+      sel.innerHTML = selectOptions.map(c => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join('');
+
+      if (selectedLedgerCustomerKey && selectOptions.some(c => c.key === selectedLedgerCustomerKey)) {
+        sel.value = selectedLedgerCustomerKey;
+        renderCustomerLedger();
+      } else {
+        selectedLedgerCustomerKey = null;
+        document.getElementById('ledgerDrawerBox').classList.add('hidden');
+      }
+    }
+
+    // Kartu Pelanggan Simpel: Fokus Nama + Sisa Hutang, rincian muncul saat klik "Rincian"
+    function renderCustomerCard(cc) {
+      const routine = isRoutineCustomer(cc.key);
+      const hasDebt = cc.sisa > 0;
+      const cardBorder = hasDebt ? 'border-rose-200 bg-rose-50/30' : 'border-emerald-200/80 bg-emerald-50/20';
+      const statusText = hasDebt ? rp(cc.sisa) : (cc.sisa < 0 ? `Lebih ${rp(Math.abs(cc.sisa))}` : 'Lunas (Rp0)');
+      const isCurrentlyInspected = selectedLedgerCustomerKey === cc.key;
+
+      return `
+        <div class="p-3.5 rounded-xl border ${isCurrentlyInspected ? 'ring-2 ring-emerald-500 border-emerald-400 bg-white' : cardBorder} flex flex-col justify-between gap-3 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="font-extrabold text-slate-900 text-sm block">${esc(cc.name)}</span>
+              <button type="button" onclick="toggleRoutineCustomer('${esc(cc.key)}', '${esc(cc.name)}')"
+                class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md ${routine ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'} transition">
+                <span>${routine ? '★ Rutin' : '+ Jadikan Rutin'}</span>
+              </button>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-[10px] font-semibold text-slate-400 block">Sisa Kasbon</span>
+              <span class="text-sm sm:text-base font-extrabold ${hasDebt ? 'text-rose-600' : 'text-emerald-700'}">${statusText}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-200/60">
+            <button type="button" onclick="selectKasbonLedgerCustomer('${esc(cc.key)}')"
+              class="py-1.5 px-2 rounded-lg ${isCurrentlyInspected ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-xs font-bold transition">
+              Rincian
+            </button>
+            <button type="button" onclick="openQuickKasbonPay('${esc(cc.name)}')"
+              class="py-1.5 px-2 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 text-xs font-bold text-emerald-700 transition">
+              + Bayar
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectKasbonLedgerCustomer(key) {
+      selectedLedgerCustomerKey = key;
+      const drawer = document.getElementById('ledgerDrawerBox');
+      const sel = document.getElementById('kasbonCustomerSelect');
+      if (sel) sel.value = key;
+      drawer.classList.remove('hidden');
+      render();
+      drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeLedgerDrawer() {
+      selectedLedgerCustomerKey = null;
+      document.getElementById('ledgerDrawerBox').classList.add('hidden');
+      render();
+    }
+
+    function renderCustomerLedger() {
+      if (!currentMonthSummary) return;
+      const sel = document.getElementById('kasbonCustomerSelect');
+      const key = sel ? sel.value : selectedLedgerCustomerKey;
+      if (!key) return;
+      selectedLedgerCustomerKey = key;
+
+      const cust = currentMonthSummary.custMap[key];
+      const monthLabel = formatMonthLabel(currentMonthSummary.month);
+      const tbody = document.getElementById('customerLedgerBody');
+
+      if (!cust) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 px-3 text-center text-slate-500">Belum ada catatan kasbon untuk pelanggan ini.</td></tr>`;
+        return;
+      }
+
+      document.getElementById('ledgerDrawerTitle').textContent = `Rincian Mutasi — ${cust.name}`;
+      document.getElementById('ledgerDrawerPeriod').textContent = monthLabel;
+      document.getElementById('ledgerDrawerSummary').innerHTML =
+        `Awal <strong>${rp(cust.awal)}</strong> • Ambil <strong>${rp(cust.total)}</strong> • Bayar <strong class="text-emerald-700">${rp(cust.bayar)}</strong> • Sisa <strong class="${cust.sisa > 0 ? 'text-rose-600' : 'text-emerald-700'}">${rp(cust.sisa)}</strong>`;
+
+      let html = `
+        <tr class="bg-slate-50/80 font-semibold text-slate-600">
+          <td class="py-2 px-3">-</td>
+          <td class="py-2 px-3">Sisa Kasbon Bulan Lalu</td>
+          <td class="py-2 px-3 text-right">-</td>
+          <td class="py-2 px-3 text-right">-</td>
+          <td class="py-2 px-3 text-right">-</td>
+          <td class="py-2 px-3 text-right">-</td>
+          <td class="py-2 px-3 text-right font-extrabold text-slate-900">${rp(cust.awal)}</td>
+        </tr>
+      `;
+
+      if (cust.ledger.length === 0) {
+        html += `
+          <tr>
+            <td colspan="7" class="py-4 px-3 text-center text-slate-400">Tidak ada transaksi kasbon pada bulan ini.</td>
+          </tr>
+        `;
+      } else {
+        html += cust.ledger.map(row => `
+          <tr>
+            <td class="py-2 px-3 whitespace-nowrap">${fmtDate(row.date)}</td>
+            <td class="py-2 px-3 font-medium">${esc(row.note || row.name)}</td>
+            <td class="py-2 px-3 text-right">${row.qty > 0 ? row.qty : '-'}</td>
+            <td class="py-2 px-3 text-right">${row.harga > 0 ? rp(row.harga) : '-'}</td>
+            <td class="py-2 px-3 text-right">${row.total > 0 ? rp(row.total) : '-'}</td>
+            <td class="py-2 px-3 text-right text-emerald-700 font-semibold">${row.bayar > 0 ? rp(row.bayar) : '-'}</td>
+            <td class="py-2 px-3 text-right font-extrabold text-slate-900">${rp(row.sisa)}</td>
+          </tr>
+        `).join('');
+      }
+
+      tbody.innerHTML = html;
+    }
+
+    function copyKasbonWA() {
+      if (!currentMonthSummary) return;
+      const sel = document.getElementById('kasbonCustomerSelect');
+      const key = sel ? sel.value : 'mi hasan';
+      const cust = currentMonthSummary.custMap[key];
+      const monthLabel = formatMonthLabel(currentMonthSummary.month);
+
+      if (!cust) {
+        toast('Data pelanggan tidak ditemukan');
+        return;
+      }
+
+      const lines = [
+        `*REKAP KASBON SUSU KAMBING*`,
+        `*HANAAFIA FARM*`,
+        `Pelanggan: *${cust.name}*`,
+        `Periode: *${monthLabel}*`,
+        `--------------------------------`,
+        `• Sisa bulan lalu: *${rp(cust.awal)}*`
+      ];
+
+      cust.ledger.forEach(r => {
+        const tgl = fmtDate(r.date).slice(0, 5);
+        const detailBtl = r.qty > 0 ? `${r.qty} btl (${rp(r.total)})` : 'Bayar kasbon';
+        const detailByr = r.bayar > 0 ? ` | Bayar: ${rp(r.bayar)}` : '';
+        lines.push(`• ${tgl}: ${detailBtl}${detailByr} -> Sisa: *${rp(r.sisa)}*`);
+      });
+
+      lines.push(`--------------------------------`);
+      lines.push(`Total Pengambilan: ${rp(cust.total)}`);
+      lines.push(`Total Pembayaran: ${rp(cust.bayar)}`);
+      lines.push(`*Sisa Kasbon Akhir: ${rp(cust.sisa)}*`);
+      lines.push(`Terima kasih 🙏`);
+
+      const text = lines.join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast(`Rekap WA ${cust.name} tersalin! Siap paste ke WhatsApp`);
+      } catch (err) {
+        toast('Gagal menyalin teks');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 5. NAVIGASI 4 TAB & INTERAKSI FORM MODAL
+    // =========================================================================
+    function switchTab(tab) {
+      ['harian', 'ringkasan', 'kasbon', 'backup'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`btnTab-${t}`);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+        } else {
+          view.classList.add('hidden');
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+        }
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-pill py-2 px-2 rounded-xl text-xs font-bold border border-emerald-600 bg-emerald-600 text-white text-center transition';
+        } else {
+          btn.className = 'cat-pill py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-center transition';
+        }
+      });
+
+      const nameLabel = document.getElementById('entryNameLabel');
+      const qtyLabel = document.getElementById('entryQtyLabel');
+      const hint = document.getElementById('bayarHintText');
+      const kasbonBox = document.getElementById('kasbonOptionsBox');
+
+      if (cat === 'sale') {
+        kasbonBox.classList.remove('hidden');
+        nameLabel.textContent = 'Nama Pelanggan / Keterangan';
+        qtyLabel.textContent = 'Jumlah Terjual (Botol)';
+        hint.textContent = 'Jika kotak Kasbon dicentang, sisa belum bayar otomatis masuk rekapan kasbon & menahan Uang yang Ada.';
+      } else {
+        kasbonBox.classList.add('hidden');
+        if (cat === 'stock_in') {
+          nameLabel.textContent = 'Sumber Susu Masuk';
+          qtyLabel.textContent = 'Jumlah Masuk (Botol)';
+          hint.textContent = 'Isi jika langsung bayar modal ke Kandang / Cibungur';
+        } else if (cat === 'non_sale') {
+          nameLabel.textContent = 'Jenis Non-Penjualan';
+          qtyLabel.textContent = 'Jumlah Keluar (Botol)';
+          hint.textContent = 'Susu Cempe otomatis memotong tagihan Kandang';
+        } else if (cat === 'consign') {
+          nameLabel.textContent = 'Nama Toko Titip';
+          qtyLabel.textContent = 'Botol Titip Keluar';
+          hint.textContent = 'Isi jika toko menyetor uang pelunasan (Rp7.500/btl)';
+        }
+      }
+
+      const chips = PRESETS_BY_CAT[cat] || [];
+      document.getElementById('presetChips').innerHTML = chips.map(c => `
+        <button type="button" onclick="applyPreset('${esc(c.name)}', ${c.harga}, ${c.isKasbon ? 'true' : 'false'})"
+          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 text-xs font-semibold transition">
+          ${esc(c.name)}
+        </button>
+      `).join('');
+    }
+
+    function applyPreset(name, harga, isKasbonFlag) {
+      document.getElementById('entryName').value = name;
+      document.getElementById('entryHarga').value = harga;
+      if (activeCategory === 'sale') {
+        const key = customerKey(name);
+        const shouldKasbon = isKasbonFlag || isRoutineCustomer(key) || (currentMonthSummary && currentMonthSummary.custMap[key] && currentMonthSummary.custMap[key].sisa > 0);
+        document.getElementById('entryIsKasbon').checked = Boolean(shouldKasbon);
+        document.getElementById('entryIsRoutine').checked = isRoutineCustomer(key);
+      }
+      updateFormTotal();
+    }
+
+    function onNameInputChange() {
+      if (activeCategory !== 'sale') return;
+      const name = document.getElementById('entryName').value;
+      const key = customerKey(name);
+      if (key === 'umum') {
+        document.getElementById('entryIsKasbon').checked = false;
+        document.getElementById('entryIsRoutine').checked = false;
+        return;
+      }
+      const hasActiveDebt = currentMonthSummary && currentMonthSummary.custMap[key] && currentMonthSummary.custMap[key].sisa > 0;
+      const routine = isRoutineCustomer(key);
+      if (routine || hasActiveDebt) {
+        document.getElementById('entryIsKasbon').checked = true;
+      }
+      document.getElementById('entryIsRoutine').checked = routine;
+    }
+
+    function onKasbonToggleChange() {
+      const checked = document.getElementById('entryIsKasbon').checked;
+      if (!checked) {
+        document.getElementById('entryIsRoutine').checked = false;
+      }
+    }
+
+    function updateFormTotal() {
+      const qty = Number(document.getElementById('entryQty').value) || 0;
+      const harga = Number(document.getElementById('entryHarga').value) || 0;
+      const tot = (activeCategory === 'sale' || activeCategory === 'non_sale') ? (qty * harga) : 0;
+      document.getElementById('entryTotalPreview').textContent = rp(tot);
+    }
+
+    function setBayarLunas() {
+      const qty = Number(document.getElementById('entryQty').value) || 0;
+      const harga = Number(document.getElementById('entryHarga').value) || 0;
+      const tot = qty * harga;
+      if (tot > 0) {
+        document.getElementById('entryBayar').value = tot;
+      }
+    }
+
+    function openModal(defaultCat = null, editId = null) {
+      const modal = document.getElementById('entryModal');
+      const m = getSelectedMonth();
+
+      if (editId) {
+        const item = entries.find(x => x.id === editId);
+        if (!item) return;
+        document.getElementById('modalTitle').textContent = 'Edit Catatan';
+        document.getElementById('entryId').value = item.id;
+        selectCategory(item.type);
+        document.getElementById('entryDate').value = item.date;
+        document.getElementById('entryName').value = item.name;
+        document.getElementById('entryQty').value = item.type === 'stock_in' ? item.masuk : item.terjual;
+        document.getElementById('entryHarga').value = item.harga;
+        document.getElementById('entryBayar').value = item.bayar;
+        document.getElementById('entryNote').value = item.note || '';
+        document.getElementById('entryIsKasbon').checked = Boolean(item.isKasbon);
+        document.getElementById('entryIsRoutine').checked = isRoutineCustomer(customerKey(item.name));
+        updateFormTotal();
+      } else {
+        document.getElementById('modalTitle').textContent = 'Catat Transaksi';
+        document.getElementById('entryId').value = '';
+        selectCategory(defaultCat || 'sale');
+        document.getElementById('entryDate').value = getTodayLocalISO();
+        document.getElementById('entryName').value = defaultCat === 'stock_in' ? 'Kandang' : 'Umum';
+        document.getElementById('entryQty').value = '';
+        document.getElementById('entryHarga').value = defaultCat === 'stock_in' ? 5625 : 10000;
+        document.getElementById('entryBayar').value = '0';
+        document.getElementById('entryNote').value = '';
+        document.getElementById('entryIsKasbon').checked = false;
+        document.getElementById('entryIsRoutine').checked = false;
+        updateFormTotal();
+      }
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openQuickSupplierPay(cat, name, defaultHarga, sisaNominal) {
+      openModal(cat);
+      document.getElementById('modalTitle').textContent = cat === 'consign'
+        ? `Setor Titip Toko — ${name}`
+        : `Bayar Modal — ${name}`;
+      document.getElementById('entryName').value = name;
+      document.getElementById('entryQty').value = '0';
+      document.getElementById('entryHarga').value = defaultHarga;
+      document.getElementById('entryBayar').value = sisaNominal > 0 ? sisaNominal : 0;
+      document.getElementById('entryNote').value = cat === 'consign' ? 'Setoran titip toko' : 'Bayar modal susu';
+      updateFormTotal();
+    }
+
+    function openQuickKasbonPay(customerName = 'Mi Hasan') {
+      openModal('sale');
+      document.getElementById('modalTitle').textContent = `Bayar Kasbon — ${customerName}`;
+      document.getElementById('entryName').value = customerName;
+      document.getElementById('entryQty').value = '0';
+      const preset = PRESETS_BY_CAT.sale.find(p => p.name.toLowerCase() === customerName.toLowerCase());
+      document.getElementById('entryHarga').value = preset ? preset.harga : 8000;
+      document.getElementById('entryIsKasbon').checked = true;
+      document.getElementById('entryIsRoutine').checked = isRoutineCustomer(customerKey(customerName));
+      document.getElementById('entryNote').value = 'Bayar kasbon';
+      updateFormTotal();
+    }
+
+    function closeModal() {
+      document.getElementById('entryModal').classList.add('hidden');
+    }
+
+    function handleSaveEntry(e) {
+      e.preventDefault();
+      const id = document.getElementById('entryId').value;
+      const date = document.getElementById('entryDate').value;
+      const name = document.getElementById('entryName').value.trim();
+      const qty = Number(document.getElementById('entryQty').value) || 0;
+      const harga = Number(document.getElementById('entryHarga').value) || 0;
+      let bayar = Number(document.getElementById('entryBayar').value) || 0;
+      const note = document.getElementById('entryNote').value.trim();
+      const key = customerKey(name);
+
+      const isKasbon = activeCategory === 'sale' && key !== 'umum' && document.getElementById('entryIsKasbon').checked;
+      const isRoutine = activeCategory === 'sale' && key !== 'umum' && document.getElementById('entryIsRoutine').checked;
+
+      const masuk = activeCategory === 'stock_in' ? qty : 0;
+      const terjual = activeCategory !== 'stock_in' ? qty : 0;
+      const total = (activeCategory === 'sale' || activeCategory === 'non_sale') ? (terjual * harga) : 0;
+
+      // Update status langganan rutin pelanggan jika dicentang
+      if (activeCategory === 'sale' && key && key !== 'umum') {
+        if (isRoutine && !isRoutineCustomer(key)) {
+          routineCustomers.push(key);
+        } else if (!isRoutine && isRoutineCustomer(key) && isKasbon) {
+          routineCustomers = routineCustomers.filter(k => k !== key);
+        }
+      }
+
+      const record = {
+        id: id || ('tx-' + Date.now()),
+        date,
+        type: activeCategory,
+        name,
+        masuk,
+        terjual,
+        harga,
+        total,
+        bayar,
+        isKasbon,
+        note
+      };
+
+      if (id) {
+        const idx = entries.findIndex(x => x.id === id);
+        if (idx !== -1) entries[idx] = record;
+        toast('Catatan diperbarui');
+      } else {
+        entries.push(record);
+        toast('Catatan tersimpan');
+      }
+
+      const txMonth = date.slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(txMonth) && parseInt(txMonth.slice(0, 4), 10) >= 2026) {
+        populateMonthFilter(txMonth);
+      }
+
+      saveData();
+      closeModal();
+      render();
+    }
+
+    // =========================================================================
+    // 6. HAPUS, KONFIRMASI, EXPORT & BACKUP
+    // =========================================================================
+    function askDelete(id) {
+      document.getElementById('confirmHeading').textContent = 'Hapus Catatan?';
+      document.getElementById('confirmBody').textContent = 'Baris transaksi ini akan dihapus dari buku kas.';
+      document.getElementById('confirmOkBtn').textContent = 'Ya, Hapus';
+      confirmAction = () => {
+        entries = entries.filter(x => x.id !== id);
+        saveData();
+        render();
+        toast('Catatan dihapus');
+      };
+      document.getElementById('confirmBox').classList.remove('hidden');
+    }
+
+    function askResetData() {
+      document.getElementById('confirmHeading').textContent = 'Reset ke Data Awal?';
+      document.getElementById('confirmBody').textContent = 'Semua catatan tambahan akan dihapus dan aplikasi kembali ke data asli Januari 2026.';
+      document.getElementById('confirmOkBtn').textContent = 'Ya, Reset';
+      confirmAction = () => {
+        entries = JSON.parse(JSON.stringify(INITIAL_JANUARY_DATA));
+        routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
+        saveData();
+        populateMonthFilter('2026-01');
+        render();
+        toast('Data direset ke Januari 2026');
+      };
+      document.getElementById('confirmBox').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirmBox').classList.add('hidden');
+      confirmAction = null;
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (typeof confirmAction === 'function') confirmAction();
+      closeConfirm();
+    });
+
+    function exportCSV() {
+      const m = getSelectedMonth();
+      const rows = entries.filter(e => (e.date || '').startsWith(m));
+      const header = ['Tanggal', 'Keterangan', 'Status', 'Masuk', 'Terjual', 'Harga', 'Total', 'Bayar', 'Catatan'];
+      const lines = [header.join(',')];
+      rows.forEach(r => {
+        const statusStr = r.type === 'sale' ? (r.isKasbon ? 'Kasbon' : 'Tunai') : r.type;
+        lines.push([
+          r.date,
+          `"${(r.name || '').replace(/"/g, '""')}"`,
+          statusStr,
+          r.masuk || 0,
+          r.terjual || 0,
+          r.harga || 0,
+          r.total || 0,
+          r.bayar || 0,
+          `"${(r.note || '').replace(/"/g, '""')}"`
+        ].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `HanaafiaFarm_${m}.csv`;
+      a.click();
+      toast('File CSV diunduh');
+    }
+
+    function exportJSON() {
+      const payload = {
+        entries,
+        routineCustomers
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_HanaafiaFarm_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      toast('Backup JSON diunduh');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed)) {
+            entries = parsed;
+          } else if (parsed && Array.isArray(parsed.entries)) {
+            entries = parsed.entries;
+            if (Array.isArray(parsed.routineCustomers)) {
+              routineCustomers = parsed.routineCustomers.map(customerKey);
+            }
+          } else {
+            throw new Error('Format salah');
+          }
+          saveData();
+          populateMonthFilter();
+          render();
+          toast('Data berhasil dipulihkan');
+        } catch (err) {
+          toast('File JSON tidak valid');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // =========================================================================
+    // 7. INISIALISASI SAAT HALAMAN DIBUKA
+    // =========================================================================
+    document.getElementById('monthOnlyFilter').addEventListener('change', render);
+    document.getElementById('yearOnlyFilter').addEventListener('change', render);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      populateMonthFilter('2026-01');
+      render();
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('Service Worker gagal didaftarkan:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
