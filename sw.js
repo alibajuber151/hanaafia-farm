@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hanaafia-cache-v1';
+const CACHE_NAME = 'hanaafia-cache-v2';
 
 const APP_SHELL_URLS = [
   './',
@@ -56,13 +56,22 @@ self.addEventListener('activate', event => {
 });
 
 // 3. FETCH:
+// - Permintaan ke Google Apps Script tidak di-cache
 // - index.html / navigasi: Utamakan internet (network-first), pakai salinan bila offline
 // - Pustaka luar & aset statis: Pakai salinan dulu (cache-first)
 self.addEventListener('fetch', event => {
   const req = event.request;
+  const url = new URL(req.url);
+
+  if (
+    url.hostname === 'script.google.com' ||
+    url.hostname === 'script.googleusercontent.com'
+  ) {
+    return;
+  }
+
   if (req.method !== 'GET') return;
 
-  const url = new URL(req.url);
   const isNavigation =
     req.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
