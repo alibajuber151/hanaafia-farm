@@ -83,26 +83,26 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90">
         <p class="text-xs font-semibold text-slate-500">Sisa Stok Susu</p>
-        <p id="cardStock" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">311 botol</p>
-        <p id="cardStockSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Masuk 1.924 - Terjual 1.613</p>
+        <p id="cardStock" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0 botol</p>
+        <p id="cardStockSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Masuk 0 - Terjual 0</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90">
         <p class="text-xs font-semibold text-slate-500">Total Penjualan</p>
-        <p id="cardSales" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">Rp11.335.625</p>
+        <p id="cardSales" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">Rp0</p>
         <p id="cardSalesSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Omzet penjualan bulan ini</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90">
         <p class="text-xs font-semibold text-slate-500">Keuntungan Bersih</p>
-        <p id="cardProfit" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Rp2.262.500</p>
+        <p id="cardProfit" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Rp0</p>
         <p id="cardProfitSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Sesuai rumus pembukuan</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90">
         <p class="text-xs font-semibold text-slate-500">Uang yang Ada</p>
-        <p id="cardCash" class="text-xl sm:text-2xl font-extrabold text-sky-700 mt-1">Rp1.912.375</p>
-        <p id="cardCashSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Tertahan kasbon Rp850.750</p>
+        <p id="cardCash" class="text-xl sm:text-2xl font-extrabold text-sky-700 mt-1">Rp0</p>
+        <p id="cardCashSub" class="text-[11px] sm:text-xs text-slate-500 mt-1.5">Tertahan kasbon Rp0</p>
       </div>
     </div>
   </section>
@@ -155,7 +155,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
           <span id="tableInfoTitle" class="text-xs sm:text-sm font-bold text-slate-700">Daftar Transaksi Januari 2026</span>
-          <span id="tableInfoCount" class="text-xs text-slate-500">141 baris</span>
+          <span id="tableInfoCount" class="text-xs text-slate-500">0 baris</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -337,6 +337,82 @@
 
     <!-- ==================== TAB 4: CADANGKAN DATA & PENGATURAN ==================== -->
     <div id="view-backup" class="hidden space-y-4">
+
+      <!-- KARTU 1: SINKRONISASI GOOGLE SHEETS (SATU ARAH) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+        <div class="pb-3 border-b border-slate-100">
+          <h2 class="text-base font-extrabold text-slate-900">Sinkronisasi Google Sheets</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Kirim seluruh catatan transaksi beserta riwayat hapus ke Google Sheets secara satu arah. Data lokal tetap aman di perangkat ini.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="syncWebAppUrl" class="block text-xs font-bold text-slate-600 mb-1">Link Web App</label>
+            <input type="url" id="syncWebAppUrl" oninput="saveSyncSettings()"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+          <div>
+            <label for="syncSecretCode" class="block text-xs font-bold text-slate-600 mb-1">Kode Rahasia</label>
+            <input type="password" id="syncSecretCode" oninput="saveSyncSettings()"
+              placeholder="Masukkan kode rahasia..."
+              class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+          <button type="button" id="btnSyncNow" onclick="syncToGoogleSheets()"
+            class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl inline-flex items-center justify-center gap-2 transition shrink-0">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>Sinkronkan Sekarang</span>
+          </button>
+          <p id="syncStatusText" class="text-xs text-slate-500">Siap menyinkronkan data ke Google Sheets.</p>
+        </div>
+      </div>
+
+      <!-- KARTU 2: SALDO AWAL (JANUARI 2026) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+        <div class="pb-3 border-b border-slate-100">
+          <h2 class="text-base font-extrabold text-slate-900">Saldo Awal Pembukuan</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Patokan saldo awal Januari 2026 sebelum catatan transaksi dimulai. Ikut tersimpan dalam Backup &amp; Restore JSON.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="initSisaModalInput" class="block text-xs font-bold text-slate-600 mb-1">Sisa Modal Awal (Rp)</label>
+            <input type="number" id="initSisaModalInput" step="25" value="0" oninput="onInitialBalanceInput()"
+              class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+          <div>
+            <label for="initSisaAnnazahInput" class="block text-xs font-bold text-slate-600 mb-1">Sisa Tagihan Annazah Awal (Rp)</label>
+            <input type="number" id="initSisaAnnazahInput" step="25" value="0" oninput="onInitialBalanceInput()"
+              class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">Daftar Kasbon Awal Pelanggan</h3>
+              <p class="text-[11px] text-slate-500">Saldo piutang pelanggan sebelum Januari 2026.</p>
+            </div>
+            <button type="button" onclick="addInitialKasbonRow()"
+              class="bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-slate-200 transition shrink-0">
+              + Tambah Kasbon Awal
+            </button>
+          </div>
+
+          <div id="initKasbonList" class="space-y-2">
+            <!-- Diisi JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- KARTU 3: CADANGKAN DATA & PENGATURAN -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
         <div class="pb-3 border-b border-slate-100">
           <h2 class="text-base font-extrabold text-slate-900">Cadangkan Data &amp; Pengaturan</h2>
@@ -364,7 +440,7 @@
             </div>
             <div>
               <span class="block text-sm font-extrabold text-slate-900">Backup Penuh (JSON)</span>
-              <span class="block text-xs text-slate-500 mt-0.5">Simpan seluruh data semua bulan &amp; daftar langganan rutin ke file.</span>
+              <span class="block text-xs text-slate-500 mt-0.5">Simpan seluruh data semua bulan, saldo awal &amp; daftar langganan rutin ke file.</span>
             </div>
           </button>
 
@@ -374,7 +450,7 @@
             </div>
             <div>
               <span class="block text-sm font-extrabold text-sky-950">Restore Data (JSON)</span>
-              <span class="block text-xs text-sky-800/80 mt-0.5">Pulihkan catatan dari file backup JSON yang pernah diunduh.</span>
+              <span class="block text-xs text-sky-800/80 mt-0.5">Pulihkan catatan &amp; saldo awal dari file backup JSON yang pernah diunduh.</span>
             </div>
             <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
           </label>
@@ -386,7 +462,7 @@
             </div>
             <div>
               <span class="block text-sm font-extrabold text-rose-950">Reset ke Data Awal</span>
-              <span class="block text-xs text-rose-800/80 mt-0.5">Kembalikan pembukuan ke patokan awal Januari 2026.</span>
+              <span class="block text-xs text-rose-800/80 mt-0.5">Kosongkan seluruh catatan transaksi dan saldo awal pembukuan.</span>
             </div>
           </button>
         </div>
@@ -542,10 +618,13 @@
 
   <script>
     // =========================================================================
-    // 1. KONSTANTA & DATA ASLI JANUARI 2026 (PRESISI SESUAI EXCEL)
+    // 1. KONSTANTA & DATA AWAL KOSONG
     // =========================================================================
     const STORAGE_KEY = 'hanaafia_farm_v5';
     const ROUTINE_KEY = 'hanaafia_farm_routine_v4';
+    const DELETED_KEY = 'hanaafia_farm_deleted_v1';
+    const SYNC_CONFIG_KEY = 'hanaafia_farm_sync_v1';
+    const INITIAL_BALANCE_KEY = 'hanaafia_farm_init_balance_v1';
     const HPP = 5625;
 
     const MONTH_NAMES_ID = [
@@ -637,153 +716,17 @@
       ]
     };
 
-    // Seluruh 141 transaksi asli Januari 2026
-    const INITIAL_JANUARY_DATA = [
-      {"id":"jan-2","date":"2026-01-01","type":"stock_in","name":"Sisa Susu (Stok Awal)","masuk":65,"terjual":0,"harga":0,"total":0,"bayar":0,"note":"Saldo stok awal 1 Jan"},
-      {"id":"jan-3","date":"2026-01-01","type":"stock_in","name":"Kandang","masuk":60,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-4","date":"2026-01-02","type":"stock_in","name":"Cibungur","masuk":80,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-5","date":"2026-01-02","type":"sale","name":"Jana","masuk":0,"terjual":20,"harga":8000,"total":160000,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-6","date":"2026-01-02","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
-      {"id":"jan-7","date":"2026-01-02","type":"sale","name":"Umum","masuk":0,"terjual":15,"harga":10000,"total":150000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-8","date":"2026-01-02","type":"non_sale","name":"Bonus","masuk":0,"terjual":1,"harga":0,"total":0,"bayar":0,"note":""},
-      {"id":"jan-9","date":"2026-01-02","type":"stock_in","name":"Kandang","masuk":55,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-10","date":"2026-01-03","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
-      {"id":"jan-11","date":"2026-01-03","type":"stock_in","name":"Kandang","masuk":70,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-12","date":"2026-01-03","type":"sale","name":"Jana","masuk":0,"terjual":21,"harga":8000,"total":168000,"bayar":160000,"isKasbon":true,"note":""},
-      {"id":"jan-13","date":"2026-01-04","type":"sale","name":"Umum","masuk":0,"terjual":13,"harga":10000,"total":130000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-14","date":"2026-01-04","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
-      {"id":"jan-15","date":"2026-01-04","type":"sale","name":"Jana","masuk":0,"terjual":21,"harga":8000,"total":168000,"bayar":184000,"isKasbon":true,"note":""},
-      {"id":"jan-16","date":"2026-01-04","type":"stock_in","name":"Kandang","masuk":95,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-17","date":"2026-01-05","type":"sale","name":"Umum","masuk":0,"terjual":27,"harga":10000,"total":270000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-18","date":"2026-01-05","type":"consign","name":"Annazah","masuk":0,"terjual":20,"harga":0,"total":0,"bayar":0,"note":"Titip toko (Rp7.500/btl)"},
-      {"id":"jan-19","date":"2026-01-05","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
-      {"id":"jan-20","date":"2026-01-05","type":"sale","name":"Mi Ali Bule","masuk":0,"terjual":10,"harga":10000,"total":100000,"bayar":20000,"isKasbon":false,"note":""},
-      {"id":"jan-21","date":"2026-01-05","type":"sale","name":"Jana","masuk":0,"terjual":9,"harga":8000,"total":72000,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-22","date":"2026-01-05","type":"stock_in","name":"Kandang","masuk":52,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-23","date":"2026-01-06","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":300000,"isKasbon":true,"note":""},
-      {"id":"jan-24","date":"2026-01-06","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
-      {"id":"jan-25","date":"2026-01-06","type":"sale","name":"Umum","masuk":0,"terjual":2,"harga":10000,"total":20000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-26","date":"2026-01-06","type":"sale","name":"Jana","masuk":0,"terjual":18,"harga":8000,"total":144000,"bayar":224000,"isKasbon":true,"note":""},
-      {"id":"jan-27","date":"2026-01-06","type":"sale","name":"Ka Holid","masuk":0,"terjual":4,"harga":8000,"total":32000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-28","date":"2026-01-06","type":"stock_in","name":"Kandang","masuk":100,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-29","date":"2026-01-07","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":245000,"isKasbon":true,"note":""},
-      {"id":"jan-30","date":"2026-01-07","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":6,"harga":5625,"total":33750,"bayar":0,"note":""},
-      {"id":"jan-31","date":"2026-01-07","type":"stock_in","name":"Kandang","masuk":71,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-32","date":"2026-01-07","type":"sale","name":"Umum","masuk":0,"terjual":6,"harga":10000,"total":60000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-33","date":"2026-01-07","type":"sale","name":"Jana","masuk":0,"terjual":25,"harga":8000,"total":200000,"bayar":344000,"isKasbon":true,"note":""},
-      {"id":"jan-34","date":"2026-01-08","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":245000,"isKasbon":true,"note":""},
-      {"id":"jan-35","date":"2026-01-08","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-36","date":"2026-01-08","type":"stock_in","name":"Kandang","masuk":79,"terjual":0,"harga":5625,"total":0,"bayar":1700000,"note":""},
-      {"id":"jan-37","date":"2026-01-08","type":"sale","name":"Jana","masuk":0,"terjual":35,"harga":8000,"total":280000,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-38","date":"2026-01-08","type":"sale","name":"Umum","masuk":0,"terjual":13,"harga":10000,"total":130000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-39","date":"2026-01-08","type":"sale","name":"Hasan","masuk":0,"terjual":4,"harga":6750,"total":27000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-40","date":"2026-01-09","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-41","date":"2026-01-09","type":"non_sale","name":"Bonus","masuk":0,"terjual":32,"harga":0,"total":0,"bayar":0,"note":""},
-      {"id":"jan-42","date":"2026-01-09","type":"sale","name":"Umum","masuk":0,"terjual":7,"harga":10000,"total":70000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-43","date":"2026-01-09","type":"stock_in","name":"Kandang","masuk":51,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-44","date":"2026-01-09","type":"sale","name":"Jana","masuk":0,"terjual":16,"harga":8000,"total":128000,"bayar":280000,"isKasbon":true,"note":""},
-      {"id":"jan-45","date":"2026-01-10","type":"sale","name":"Umum","masuk":0,"terjual":4,"harga":10000,"total":40000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-46","date":"2026-01-10","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":2,"harga":5625,"total":11250,"bayar":0,"note":""},
-      {"id":"jan-47","date":"2026-01-10","type":"stock_in","name":"Kandang","masuk":54,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-48","date":"2026-01-11","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":2,"harga":5625,"total":11250,"bayar":0,"note":""},
-      {"id":"jan-49","date":"2026-01-11","type":"stock_in","name":"Kandang","masuk":30,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-50","date":"2026-01-11","type":"non_sale","name":"Bonus","masuk":0,"terjual":5,"harga":0,"total":0,"bayar":0,"note":""},
-      {"id":"jan-51","date":"2026-01-11","type":"sale","name":"Mamah","masuk":0,"terjual":10,"harga":6750,"total":67500,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-52","date":"2026-01-11","type":"sale","name":"Abah","masuk":0,"terjual":20,"harga":5625,"total":112500,"bayar":112500,"isKasbon":true,"note":""},
-      {"id":"jan-53","date":"2026-01-11","type":"sale","name":"Umum","masuk":0,"terjual":9,"harga":10000,"total":90000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-54","date":"2026-01-12","type":"stock_in","name":"Kandang","masuk":74,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-55","date":"2026-01-12","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-56","date":"2026-01-12","type":"sale","name":"Umum","masuk":0,"terjual":5,"harga":10000,"total":50000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-57","date":"2026-01-13","type":"stock_in","name":"Kandang","masuk":32,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-58","date":"2026-01-13","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-59","date":"2026-01-14","type":"sale","name":"Jana","masuk":0,"terjual":34,"harga":8000,"total":272000,"bayar":250000,"isKasbon":true,"note":""},
-      {"id":"jan-60","date":"2026-01-14","type":"sale","name":"Umum","masuk":0,"terjual":12,"harga":10000,"total":120000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-61","date":"2026-01-14","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-62","date":"2026-01-14","type":"stock_in","name":"Kandang","masuk":52,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-63","date":"2026-01-15","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":220000,"isKasbon":true,"note":""},
-      {"id":"jan-64","date":"2026-01-15","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-65","date":"2026-01-15","type":"stock_in","name":"Kandang","masuk":64,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-66","date":"2026-01-15","type":"sale","name":"Umum","masuk":0,"terjual":1,"harga":10000,"total":10000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-67","date":"2026-01-15","type":"sale","name":"Jana","masuk":0,"terjual":8,"harga":8000,"total":64000,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-68","date":"2026-01-16","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-69","date":"2026-01-16","type":"sale","name":"Hasan","masuk":0,"terjual":5,"harga":6750,"total":33750,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-70","date":"2026-01-16","type":"stock_in","name":"Kandang","masuk":51,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-71","date":"2026-01-16","type":"sale","name":"Umum","masuk":0,"terjual":11,"harga":10000,"total":110000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-72","date":"2026-01-17","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":235000,"isKasbon":true,"note":""},
-      {"id":"jan-73","date":"2026-01-17","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-74","date":"2026-01-17","type":"stock_in","name":"Kandang","masuk":89,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-75","date":"2026-01-18","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":220000,"isKasbon":true,"note":""},
-      {"id":"jan-76","date":"2026-01-18","type":"sale","name":"Umum","masuk":0,"terjual":36,"harga":10000,"total":360000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-77","date":"2026-01-18","type":"stock_in","name":"Kandang","masuk":61,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-78","date":"2026-01-18","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-79","date":"2026-01-19","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":245000,"isKasbon":true,"note":""},
-      {"id":"jan-80","date":"2026-01-19","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-81","date":"2026-01-19","type":"stock_in","name":"Kandang","masuk":18,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-82","date":"2026-01-19","type":"sale","name":"Jana","masuk":0,"terjual":18,"harga":8000,"total":144000,"bayar":216000,"isKasbon":true,"note":""},
-      {"id":"jan-83","date":"2026-01-19","type":"consign","name":"Annazah","masuk":0,"terjual":10,"harga":0,"total":0,"bayar":0,"note":"Titip toko (Rp7.500/btl)"},
-      {"id":"jan-84","date":"2026-01-19","type":"sale","name":"Umum","masuk":0,"terjual":1,"harga":10000,"total":10000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-85","date":"2026-01-20","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":180000,"isKasbon":true,"note":""},
-      {"id":"jan-86","date":"2026-01-20","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-87","date":"2026-01-20","type":"sale","name":"Umum","masuk":0,"terjual":10,"harga":10000,"total":100000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-88","date":"2026-01-20","type":"non_sale","name":"Bonus","masuk":0,"terjual":1,"harga":0,"total":0,"bayar":0,"note":""},
-      {"id":"jan-89","date":"2026-01-20","type":"sale","name":"Hasan","masuk":0,"terjual":8,"harga":6750,"total":54000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-90","date":"2026-01-20","type":"sale","name":"Jana","masuk":0,"terjual":26,"harga":8000,"total":208000,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-91","date":"2026-01-20","type":"consign","name":"Annazah","masuk":0,"terjual":30,"harga":0,"total":0,"bayar":0,"note":"Titip toko (Rp7.500/btl)"},
-      {"id":"jan-92","date":"2026-01-20","type":"stock_in","name":"Kandang","masuk":77,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-93","date":"2026-01-21","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":220000,"isKasbon":true,"note":""},
-      {"id":"jan-94","date":"2026-01-21","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":2,"harga":5625,"total":11250,"bayar":0,"note":""},
-      {"id":"jan-95","date":"2026-01-21","type":"stock_in","name":"Kandang","masuk":48,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-96","date":"2026-01-22","type":"sale","name":"Mi Hasan","masuk":0,"terjual":36,"harga":6750,"total":243000,"bayar":220000,"isKasbon":true,"note":""},
-      {"id":"jan-97","date":"2026-01-22","type":"stock_in","name":"Kandang","masuk":71,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-98","date":"2026-01-22","type":"sale","name":"Umum","masuk":0,"terjual":30,"harga":10000,"total":300000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-99","date":"2026-01-22","type":"sale","name":"Jana","masuk":0,"terjual":39,"harga":8000,"total":312000,"bayar":352000,"isKasbon":true,"note":""},
-      {"id":"jan-100","date":"2026-01-22","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-101","date":"2026-01-23","type":"stock_in","name":"Kandang","masuk":73,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-102","date":"2026-01-23","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-103","date":"2026-01-24","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-104","date":"2026-01-24","type":"stock_in","name":"Kandang","masuk":27,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-105","date":"2026-01-24","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-106","date":"2026-01-24","type":"sale","name":"Umum","masuk":0,"terjual":9,"harga":10000,"total":90000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-107","date":"2026-01-24","type":"sale","name":"Hasan","masuk":0,"terjual":12,"harga":6750,"total":81000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-108","date":"2026-01-25","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":430000,"isKasbon":true,"note":""},
-      {"id":"jan-109","date":"2026-01-25","type":"sale","name":"Umum","masuk":0,"terjual":8,"harga":10000,"total":80000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-110","date":"2026-01-25","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":2,"harga":5625,"total":11250,"bayar":0,"note":""},
-      {"id":"jan-111","date":"2026-01-25","type":"sale","name":"Mi Usanah","masuk":0,"terjual":112,"harga":10000,"total":1120000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-112","date":"2026-01-25","type":"sale","name":"Jana","masuk":0,"terjual":14,"harga":8000,"total":112000,"bayar":312000,"isKasbon":true,"note":""},
-      {"id":"jan-113","date":"2026-01-25","type":"stock_in","name":"Kandang","masuk":35,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-114","date":"2026-01-25","type":"sale","name":"Ema","masuk":0,"terjual":3,"harga":8000,"total":24000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-115","date":"2026-01-26","type":"sale","name":"Mi Hasan","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-116","date":"2026-01-26","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-117","date":"2026-01-26","type":"stock_in","name":"Kandang","masuk":69,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-118","date":"2026-01-26","type":"sale","name":"Umum","masuk":0,"terjual":2,"harga":10000,"total":20000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-119","date":"2026-01-26","type":"sale","name":"Jana","masuk":0,"terjual":16,"harga":8000,"total":128000,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-120","date":"2026-01-27","type":"stock_in","name":"Kandang","masuk":45,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-121","date":"2026-01-27","type":"sale","name":"Umum","masuk":0,"terjual":4,"harga":10000,"total":40000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-122","date":"2026-01-27","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-123","date":"2026-01-28","type":"stock_in","name":"Kandang","masuk":56,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-124","date":"2026-01-28","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-125","date":"2026-01-28","type":"sale","name":"Umum","masuk":0,"terjual":9,"harga":10000,"total":90000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-126","date":"2026-01-29","type":"sale","name":"Mi Hasan","masuk":0,"terjual":40,"harga":6750,"total":270000,"bayar":440000,"isKasbon":true,"note":""},
-      {"id":"jan-127","date":"2026-01-29","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":4,"harga":5625,"total":22500,"bayar":0,"note":""},
-      {"id":"jan-128","date":"2026-01-29","type":"stock_in","name":"Kandang","masuk":51,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-129","date":"2026-01-29","type":"sale","name":"Jana","masuk":0,"terjual":25,"harga":8000,"total":200000,"bayar":240000,"isKasbon":true,"note":""},
-      {"id":"jan-130","date":"2026-01-30","type":"sale","name":"Mi Hasan","masuk":0,"terjual":28,"harga":6750,"total":189000,"bayar":270000,"isKasbon":true,"note":""},
-      {"id":"jan-131","date":"2026-01-30","type":"stock_in","name":"Kandang","masuk":35,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-132","date":"2026-01-30","type":"non_sale","name":"Susu Cempe","masuk":0,"terjual":3,"harga":5625,"total":16875,"bayar":0,"note":""},
-      {"id":"jan-133","date":"2026-01-31","type":"sale","name":"Ka Holid","masuk":0,"terjual":8,"harga":8000,"total":64000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-134","date":"2026-01-31","type":"sale","name":"Umum","masuk":0,"terjual":13,"harga":10000,"total":130000,"bayar":0,"isKasbon":false,"note":""},
-      {"id":"jan-135","date":"2026-01-31","type":"stock_in","name":"Kandang","masuk":34,"terjual":0,"harga":5625,"total":0,"bayar":0,"note":""},
-      {"id":"jan-136","date":"2026-01-31","type":"stock_in","name":"Cibungur","masuk":0,"terjual":0,"harga":5625,"total":0,"bayar":450000,"note":""},
-      {"id":"jan-137","date":"2026-01-31","type":"stock_in","name":"Kandang","masuk":0,"terjual":0,"harga":5625,"total":0,"bayar":7637500,"note":"Pelunasan setelah potong Susu Cempe 119 btl"},
-      {"id":"jan-139","date":"2026-01-31","type":"sale","name":"Mamah","masuk":0,"terjual":3,"harga":6750,"total":20250,"bayar":0,"isKasbon":true,"note":""},
-      {"id":"jan-140","date":"2026-01-31","type":"sale","name":"Janwar","masuk":0,"terjual":10,"harga":8000,"total":80000,"bayar":0,"isKasbon":false,"note":"Rekap akhir bulan"},
-      {"id":"jan-141","date":"2026-01-31","type":"sale","name":"Mamah","masuk":0,"terjual":32,"harga":6750,"total":216000,"bayar":303750,"isKasbon":true,"note":"Rekap akhir bulan"},
-      {"id":"jan-142","date":"2026-01-31","type":"sale","name":"Jana","masuk":0,"terjual":0,"harga":8000,"total":0,"bayar":200000,"isKasbon":true,"note":"Rekap akhir bulan"},
-      {"id":"jan-143","date":"2026-01-31","type":"non_sale","name":"Hilang","masuk":0,"terjual":58,"harga":0,"total":0,"bayar":0,"note":""}
-    ];
+    const INITIAL_JANUARY_DATA = [];
 
     let entries = [];
+    let deletedEntries = [];
     let routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
+    let syncConfig = { webAppUrl: '', secretCode: '' };
+    let initialBalance = {
+      sisaModal: 0,
+      sisaAnnazah: 0,
+      kasbonList: []
+    };
     let activeCategory = 'sale';
     let confirmAction = null;
     let currentMonthSummary = null;
@@ -828,6 +771,21 @@
       return routineCustomers.includes(key);
     }
 
+    function normalizeInitialBalance(raw) {
+      const obj = (raw && typeof raw === 'object') ? raw : {};
+      const list = Array.isArray(obj.kasbonList)
+        ? obj.kasbonList.map(item => ({
+            name: String((item && item.name) || ''),
+            amount: Number(item && item.amount) || 0
+          }))
+        : [];
+      return {
+        sisaModal: Number(obj.sisaModal) || 0,
+        sisaAnnazah: Number(obj.sisaAnnazah) || 0,
+        kasbonList: list
+      };
+    }
+
     function loadData() {
       try {
         const rawRoutine = localStorage.getItem(ROUTINE_KEY);
@@ -837,10 +795,31 @@
             routineCustomers = parsedR.map(customerKey);
           }
         }
+        const rawDeleted = localStorage.getItem(DELETED_KEY);
+        if (rawDeleted) {
+          const parsedD = JSON.parse(rawDeleted);
+          if (Array.isArray(parsedD)) {
+            deletedEntries = parsedD;
+          }
+        }
+        const rawSync = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (rawSync) {
+          const parsedS = JSON.parse(rawSync);
+          if (parsedS && typeof parsedS === 'object') {
+            syncConfig = {
+              webAppUrl: String(parsedS.webAppUrl || ''),
+              secretCode: String(parsedS.secretCode || '')
+            };
+          }
+        }
+        const rawInit = localStorage.getItem(INITIAL_BALANCE_KEY);
+        if (rawInit) {
+          initialBalance = normalizeInitialBalance(JSON.parse(rawInit));
+        }
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             entries = parsed;
             return;
           }
@@ -849,7 +828,9 @@
         console.warn('Gagal membaca storage:', e);
       }
       entries = JSON.parse(JSON.stringify(INITIAL_JANUARY_DATA));
+      deletedEntries = [];
       routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
+      initialBalance = { sisaModal: 0, sisaAnnazah: 0, kasbonList: [] };
       saveData();
     }
 
@@ -857,9 +838,109 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
         localStorage.setItem(ROUTINE_KEY, JSON.stringify(routineCustomers));
+        localStorage.setItem(DELETED_KEY, JSON.stringify(deletedEntries));
+        localStorage.setItem(INITIAL_BALANCE_KEY, JSON.stringify(initialBalance));
       } catch (e) {
         toast('Gagal menyimpan ke memori browser');
       }
+    }
+
+    function saveSyncSettings() {
+      const urlEl = document.getElementById('syncWebAppUrl');
+      const codeEl = document.getElementById('syncSecretCode');
+      syncConfig = {
+        webAppUrl: urlEl ? urlEl.value.trim() : '',
+        secretCode: codeEl ? codeEl.value : ''
+      };
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      } catch (e) {
+        toast('Gagal menyimpan pengaturan sinkronisasi');
+      }
+    }
+
+    function populateBackupSettingsUI() {
+      const urlEl = document.getElementById('syncWebAppUrl');
+      const codeEl = document.getElementById('syncSecretCode');
+      if (urlEl) urlEl.value = syncConfig.webAppUrl || '';
+      if (codeEl) codeEl.value = syncConfig.secretCode || '';
+
+      const modalEl = document.getElementById('initSisaModalInput');
+      const annazahEl = document.getElementById('initSisaAnnazahInput');
+      if (modalEl) modalEl.value = initialBalance.sisaModal || 0;
+      if (annazahEl) annazahEl.value = initialBalance.sisaAnnazah || 0;
+
+      renderInitialKasbonList();
+    }
+
+    function onInitialBalanceInput() {
+      const modalEl = document.getElementById('initSisaModalInput');
+      const annazahEl = document.getElementById('initSisaAnnazahInput');
+      initialBalance.sisaModal = Number(modalEl ? modalEl.value : 0) || 0;
+      initialBalance.sisaAnnazah = Number(annazahEl ? annazahEl.value : 0) || 0;
+      saveData();
+      render();
+    }
+
+    function renderInitialKasbonList() {
+      const container = document.getElementById('initKasbonList');
+      if (!container) return;
+
+      if (!initialBalance.kasbonList || initialBalance.kasbonList.length === 0) {
+        container.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-400 text-center">
+            Belum ada daftar kasbon awal. Klik <strong>+ Tambah Kasbon Awal</strong> jika ada sisa kasbon sebelum Januari 2026.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = initialBalance.kasbonList.map((item, idx) => `
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <div class="col-span-6 sm:col-span-7">
+            <input type="text" list="customerDatalist" value="${esc(item.name)}"
+              oninput="updateInitialKasbonItem(${idx}, 'name', this.value)"
+              placeholder="Nama pelanggan..."
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+          <div class="col-span-4">
+            <input type="number" step="25" value="${Number(item.amount) || 0}"
+              oninput="updateInitialKasbonItem(${idx}, 'amount', this.value)"
+              placeholder="Nominal (Rp)"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
+          </div>
+          <div class="col-span-2 sm:col-span-1 text-right">
+            <button type="button" onclick="removeInitialKasbonRow(${idx})" aria-label="Hapus Kasbon Awal"
+              class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addInitialKasbonRow() {
+      initialBalance.kasbonList.push({ name: '', amount: 0 });
+      saveData();
+      renderInitialKasbonList();
+    }
+
+    function updateInitialKasbonItem(index, field, value) {
+      if (!initialBalance.kasbonList[index]) return;
+      if (field === 'name') {
+        initialBalance.kasbonList[index].name = value;
+      } else if (field === 'amount') {
+        initialBalance.kasbonList[index].amount = Number(value) || 0;
+      }
+      saveData();
+      render();
+    }
+
+    function removeInitialKasbonRow(index) {
+      initialBalance.kasbonList.splice(index, 1);
+      saveData();
+      renderInitialKasbonList();
+      render();
     }
 
     function toast(msg) {
@@ -889,19 +970,26 @@
       const allMonths = getAvailableMonths(targetMonth);
 
       let sisaSusuPrev = 0;
-      let sisaModalPrev = 1884375; // Sisa modal awal Januari 2026
-      let sisaAnnazahPrev = 0;
+      let sisaModalPrev = Number(initialBalance.sisaModal) || 0;
+      let sisaAnnazahPrev = Number(initialBalance.sisaAnnazah) || 0;
 
-      // Saldo kasbon awal per pelanggan (lintas bulan)
-      let kasbonPrevByKey = {
-        'mi hasan': 918750 // Saldo akhir Desember 2025
-      };
+      // Saldo kasbon awal per pelanggan (lintas bulan) dari pengaturan Saldo Awal
+      let kasbonPrevByKey = {};
       let displayNamesByKey = {
         'mi hasan': 'Mi Hasan',
         'jana': 'Jana',
         'mamah': 'Mamah',
         'abah': 'Abah'
       };
+
+      (initialBalance.kasbonList || []).forEach(item => {
+        const key = customerKey(item.name);
+        const amt = Number(item.amount) || 0;
+        if (key) {
+          kasbonPrevByKey[key] = (kasbonPrevByKey[key] || 0) + amt;
+          displayNamesByKey[key] = toTitleCase(item.name);
+        }
+      });
 
       let result = null;
 
@@ -1500,6 +1588,9 @@
           btn.classList.add('text-slate-600', 'hover:bg-slate-50');
         }
       });
+      if (tab === 'backup') {
+        populateBackupSettingsUI();
+      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1696,8 +1787,11 @@
         }
       }
 
+      const nowIso = new Date().toISOString();
+      const finalId = id || ('tx-' + Date.now());
+
       const record = {
-        id: id || ('tx-' + Date.now()),
+        id: finalId,
         date,
         type: activeCategory,
         name,
@@ -1707,8 +1801,12 @@
         total,
         bayar,
         isKasbon,
-        note
+        note,
+        updatedAt: nowIso
       };
+
+      // Hapus dari daftar hapus jika ID yang sama disimpan ulang
+      deletedEntries = deletedEntries.filter(x => x.id !== finalId);
 
       if (id) {
         const idx = entries.findIndex(x => x.id === id);
@@ -1730,13 +1828,113 @@
     }
 
     // =========================================================================
-    // 6. HAPUS, KONFIRMASI, EXPORT & BACKUP
+    // 6. HAPUS, KONFIRMASI, SINKRONISASI SHEETS, EXPORT & BACKUP
     // =========================================================================
+    function formatSyncEntry(item, isDeleted) {
+      return {
+        id: String(item.id || ''),
+        date: String(item.date || ''),
+        type: String(item.type || ''),
+        name: String(item.name || ''),
+        masuk: Number(item.masuk) || 0,
+        terjual: Number(item.terjual) || 0,
+        harga: Number(item.harga) || 0,
+        total: Number(item.total) || 0,
+        bayar: Number(item.bayar) || 0,
+        isKasbon: Boolean(item.isKasbon),
+        note: String(item.note || ''),
+        updatedAt: String(item.updatedAt || new Date().toISOString()),
+        deleted: Boolean(isDeleted)
+      };
+    }
+
+    async function syncToGoogleSheets() {
+      saveSyncSettings();
+      const webAppUrl = syncConfig.webAppUrl;
+      const secretCode = syncConfig.secretCode;
+      const statusEl = document.getElementById('syncStatusText');
+      const btnEl = document.getElementById('btnSyncNow');
+
+      if (!webAppUrl) {
+        toast('Isi Link Web App terlebih dahulu');
+        if (statusEl) statusEl.textContent = 'Link Web App masih kosong.';
+        return;
+      }
+
+      if (!secretCode) {
+        toast('Isi Kode Rahasia terlebih dahulu');
+        if (statusEl) statusEl.textContent = 'Kode Rahasia masih kosong.';
+        return;
+      }
+
+      const activePayload = entries.map(item => formatSyncEntry(item, false));
+      const deletedPayload = deletedEntries.map(item => formatSyncEntry(item, true));
+      const allPayload = [...activePayload, ...deletedPayload];
+
+      if (btnEl) btnEl.disabled = true;
+      if (statusEl) statusEl.textContent = `Mengirim ${allPayload.length} baris ke Google Sheets...`;
+
+      try {
+        const response = await fetch(webAppUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain'
+          },
+          body: JSON.stringify({
+            kode: secretCode,
+            entries: allPayload
+          })
+        });
+
+        const rawText = await response.text();
+        let resData = null;
+        try {
+          resData = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('Respons server tidak valid');
+        }
+
+        const serverMsg = resData && resData.pesan
+          ? String(resData.pesan)
+          : (resData && resData.berhasil ? 'Sinkronisasi selesai' : 'Sinkronisasi gagal');
+
+        const detailCount = (resData && typeof resData.jumlah_tersimpan !== 'undefined')
+          ? ` (Tersimpan: ${resData.jumlah_tersimpan} / Diterima: ${resData.total_diterima ?? allPayload.length})`
+          : '';
+
+        if (resData && (resData.berhasil === true || resData.status === 'ok' || resData.status === 'success')) {
+          if (statusEl) statusEl.textContent = `${serverMsg}${detailCount}`;
+          toast(serverMsg);
+        } else {
+          if (statusEl) statusEl.textContent = `Gagal: ${serverMsg}${detailCount}`;
+          toast(serverMsg);
+        }
+      } catch (err) {
+        const offlineMsg = navigator.onLine === false
+          ? 'Perangkat sedang offline. Data lokal tetap aman.'
+          : 'Gagal terhubung ke server. Data lokal tetap aman.';
+        if (statusEl) statusEl.textContent = offlineMsg;
+        toast(offlineMsg);
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
     function askDelete(id) {
       document.getElementById('confirmHeading').textContent = 'Hapus Catatan?';
       document.getElementById('confirmBody').textContent = 'Baris transaksi ini akan dihapus dari buku kas.';
       document.getElementById('confirmOkBtn').textContent = 'Ya, Hapus';
       confirmAction = () => {
+        const targetItem = entries.find(x => x.id === id);
+        if (targetItem) {
+          const deletedCopy = {
+            ...targetItem,
+            updatedAt: new Date().toISOString(),
+            deleted: true
+          };
+          deletedEntries = deletedEntries.filter(x => x.id !== id);
+          deletedEntries.push(deletedCopy);
+        }
         entries = entries.filter(x => x.id !== id);
         saveData();
         render();
@@ -1747,15 +1945,26 @@
 
     function askResetData() {
       document.getElementById('confirmHeading').textContent = 'Reset ke Data Awal?';
-      document.getElementById('confirmBody').textContent = 'Semua catatan tambahan akan dihapus dan aplikasi kembali ke data asli Januari 2026.';
+      document.getElementById('confirmBody').textContent = 'Semua catatan transaksi dan saldo awal akan dikosongkan.';
       document.getElementById('confirmOkBtn').textContent = 'Ya, Reset';
       confirmAction = () => {
+        const nowIso = new Date().toISOString();
+        entries.forEach(item => {
+          deletedEntries = deletedEntries.filter(x => x.id !== item.id);
+          deletedEntries.push({
+            ...item,
+            updatedAt: nowIso,
+            deleted: true
+          });
+        });
         entries = JSON.parse(JSON.stringify(INITIAL_JANUARY_DATA));
         routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
+        initialBalance = { sisaModal: 0, sisaAnnazah: 0, kasbonList: [] };
         saveData();
+        populateBackupSettingsUI();
         populateMonthFilter('2026-01');
         render();
-        toast('Data direset ke Januari 2026');
+        toast('Data dan saldo awal dikosongkan');
       };
       document.getElementById('confirmBox').classList.remove('hidden');
     }
@@ -1800,7 +2009,8 @@
     function exportJSON() {
       const payload = {
         entries,
-        routineCustomers
+        routineCustomers,
+        initialBalance
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1824,10 +2034,14 @@
             if (Array.isArray(parsed.routineCustomers)) {
               routineCustomers = parsed.routineCustomers.map(customerKey);
             }
+            if (parsed.initialBalance && typeof parsed.initialBalance === 'object') {
+              initialBalance = normalizeInitialBalance(parsed.initialBalance);
+            }
           } else {
             throw new Error('Format salah');
           }
           saveData();
+          populateBackupSettingsUI();
           populateMonthFilter();
           render();
           toast('Data berhasil dipulihkan');
@@ -1847,6 +2061,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
+      populateBackupSettingsUI();
       populateMonthFilter('2026-01');
       render();
     });
