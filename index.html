@@ -158,10 +158,10 @@
           <span id="tableInfoCount" class="text-xs text-slate-500">0 baris</span>
         </div>
 
-        <div class="overflow-x-auto">
+        <div id="dailyTableScrollBox" class="overflow-x-auto overflow-y-auto max-h-[60vh]">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500 font-bold bg-slate-50/40">
+            <thead class="sticky top-0 z-10 bg-slate-50">
+              <tr class="border-b border-slate-200 text-slate-500 font-bold">
                 <th class="py-3 px-3.5 whitespace-nowrap">Tanggal</th>
                 <th class="py-3 px-3.5">Keterangan</th>
                 <th class="py-3 px-3 text-right whitespace-nowrap">Masuk</th>
@@ -176,6 +176,14 @@
               <!-- Diisi JS -->
             </tbody>
           </table>
+        </div>
+
+        <div class="px-4 py-2.5 border-t border-slate-200 bg-slate-50/70 flex justify-end">
+          <button type="button" onclick="scrollDailyListTop()"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700 bg-white hover:bg-emerald-50 border border-slate-200 px-3 py-1.5 rounded-xl transition">
+            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+            <span>Ke atas</span>
+          </button>
         </div>
       </div>
     </div>
@@ -228,6 +236,86 @@
           </div>
         </div>
 
+      </div>
+
+      <!-- PINJAMAN KAS PER ORANG -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Catatan Pinjaman Kas per Orang</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Memengaruhi <strong>Uang yang Ada</strong> lintas bulan tanpa mengubah keuntungan, modal, atau kasbon pelanggan.</p>
+          </div>
+          <span id="loanTotalBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Total Aktif: Rp0</span>
+        </div>
+
+        <form id="loanForm" onsubmit="handleAddLoan(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
+          <div class="sm:col-span-3">
+            <label for="loanDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal</label>
+            <input type="date" id="loanDateInput" required
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="loanNameInput" class="block text-[11px] font-bold text-slate-600 mb-1">Nama</label>
+            <input type="text" id="loanNameInput" list="loanNameDatalist" required placeholder="Contoh: Saya, Orang Tua..."
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <datalist id="loanNameDatalist"></datalist>
+          </div>
+          <div class="sm:col-span-3">
+            <label for="loanTypeSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Transaksi</label>
+            <select id="loanTypeSelect"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="borrow_in">Kas meminjam (+ Kas)</option>
+              <option value="repay_out">Bayar pinjaman usaha (- Kas)</option>
+              <option value="lend_out">Kas dipinjam (- Kas)</option>
+              <option value="return_in">Pengembalian ke kas (+ Kas)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label for="loanAmountInput" class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah (Rp)</label>
+            <input type="number" id="loanAmountInput" min="1" step="1" required placeholder="0"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-extrabold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-9">
+            <input type="text" id="loanNoteInput" placeholder="Catatan opsional (misal: pinjam sementara operasional)..."
+              class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <button type="submit"
+              class="w-full h-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">
+              + Catat Pinjaman
+            </button>
+          </div>
+        </form>
+
+        <!-- Sisa Pinjaman per Orang -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Sisa Pinjaman per Orang (s/d <span class="monthLabelText">Januari 2026</span>)</h3>
+          <div id="loanPersonSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <!-- Diisi JS -->
+          </div>
+        </div>
+
+        <!-- Riwayat Pinjaman Bulan Aktif -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Mutasi Pinjaman Kas (<span class="monthLabelText">Januari 2026</span>)</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                  <th class="py-2.5 px-3 whitespace-nowrap">Tanggal</th>
+                  <th class="py-2.5 px-3">Nama</th>
+                  <th class="py-2.5 px-3">Jenis</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Jumlah</th>
+                  <th class="py-2.5 px-3">Catatan</th>
+                  <th class="py-2.5 px-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="loanHistoryBody" class="divide-y divide-slate-100">
+                <!-- Diisi JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -412,7 +500,27 @@
         </div>
       </div>
 
-      <!-- KARTU 3: CADANGKAN DATA & PENGATURAN -->
+      <!-- KARTU 3: TOMBOL NAMA CEPAT PENJUALAN -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Tombol Nama Cepat Penjualan</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Atur daftar tombol cepat di form Penjualan beserta harga satuan &amp; status kasbon bawaan. Menghapus tombol tidak menghapus riwayat transaksi.
+            </p>
+          </div>
+          <button type="button" onclick="addSalePresetRow()"
+            class="bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-slate-200 transition shrink-0">
+            + Tambah Tombol
+          </button>
+        </div>
+
+        <div id="salePresetsManagerList" class="space-y-2">
+          <!-- Diisi JS -->
+        </div>
+      </div>
+
+      <!-- KARTU 4: CADANGKAN DATA & PENGATURAN -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
         <div class="pb-3 border-b border-slate-100">
           <h2 class="text-base font-extrabold text-slate-900">Cadangkan Data &amp; Pengaturan</h2>
@@ -440,7 +548,7 @@
             </div>
             <div>
               <span class="block text-sm font-extrabold text-slate-900">Backup Penuh (JSON)</span>
-              <span class="block text-xs text-slate-500 mt-0.5">Simpan seluruh data semua bulan, saldo awal &amp; daftar langganan rutin ke file.</span>
+              <span class="block text-xs text-slate-500 mt-0.5">Simpan seluruh data semua bulan, saldo awal, tombol cepat, pinjaman &amp; langganan rutin ke file.</span>
             </div>
           </button>
 
@@ -462,7 +570,7 @@
             </div>
             <div>
               <span class="block text-sm font-extrabold text-rose-950">Reset ke Data Awal</span>
-              <span class="block text-xs text-rose-800/80 mt-0.5">Kosongkan seluruh catatan transaksi dan saldo awal pembukuan.</span>
+              <span class="block text-xs text-rose-800/80 mt-0.5">Kosongkan seluruh catatan transaksi, pinjaman kas, dan saldo awal pembukuan.</span>
             </div>
           </button>
         </div>
@@ -625,6 +733,8 @@
     const DELETED_KEY = 'hanaafia_farm_deleted_v1';
     const SYNC_CONFIG_KEY = 'hanaafia_farm_sync_v1';
     const INITIAL_BALANCE_KEY = 'hanaafia_farm_init_balance_v1';
+    const PRESETS_KEY = 'hanaafia_farm_presets_v1';
+    const LOANS_KEY = 'hanaafia_farm_loans_v1';
     const HPP = 5625;
 
     const MONTH_NAMES_ID = [
@@ -639,12 +749,25 @@
       return `${MONTH_NAMES_ID[idx] || mStr} ${y}`;
     }
 
+    function getCurrentDeviceMonth() {
+      const now = new Date();
+      const y = Math.max(2026, now.getFullYear());
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
     function getAvailableMonths(extraMonth = null) {
       const currentYear = new Date().getFullYear();
       let maxYear = Math.max(2027, currentYear + 1);
       entries.forEach(e => {
         if (e.date && /^\d{4}-\d{2}/.test(e.date)) {
           const y = parseInt(e.date.slice(0, 4), 10);
+          if (y > maxYear) maxYear = y;
+        }
+      });
+      cashLoans.forEach(l => {
+        if (l.date && /^\d{4}-\d{2}/.test(l.date)) {
+          const y = parseInt(l.date.slice(0, 4), 10);
           if (y > maxYear) maxYear = y;
         }
       });
@@ -681,26 +804,28 @@
       const mSel = document.getElementById('monthOnlyFilter');
       const ySel = document.getElementById('yearOnlyFilter');
       if (!mSel || !ySel) return;
-      const target = selectedMonth || getSelectedMonth() || '2026-01';
+      const target = selectedMonth || getSelectedMonth() || getCurrentDeviceMonth();
       const months = getAvailableMonths(target);
       const years = Array.from(new Set(months.map(ym => ym.slice(0, 4))));
       ySel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
       const [targetY, targetM] = target.split('-');
-      ySel.value = years.includes(targetY) ? targetY : '2026';
+      ySel.value = years.includes(targetY) ? targetY : years[0];
       mSel.value = MONTH_NAMES_ID[parseInt(targetM, 10) - 1] ? targetM : '01';
     }
 
     const DEFAULT_ROUTINE_CUSTOMERS = ['mi hasan', 'jana', 'mamah'];
 
+    const DEFAULT_SALE_PRESETS = [
+      { name: 'Umum', harga: 10000, isKasbon: false },
+      { name: 'Mi Hasan', harga: 6750, isKasbon: true },
+      { name: 'Jana', harga: 8000, isKasbon: true },
+      { name: 'Mamah', harga: 6750, isKasbon: true },
+      { name: 'Abah', harga: 5625, isKasbon: true },
+      { name: 'Ka Holid', harga: 8000, isKasbon: false }
+    ];
+
     const PRESETS_BY_CAT = {
-      sale: [
-        { name: 'Umum', harga: 10000, isKasbon: false },
-        { name: 'Mi Hasan', harga: 6750, isKasbon: true },
-        { name: 'Jana', harga: 8000, isKasbon: true },
-        { name: 'Mamah', harga: 6750, isKasbon: true },
-        { name: 'Abah', harga: 5625, isKasbon: true },
-        { name: 'Ka Holid', harga: 8000, isKasbon: false }
-      ],
+      sale: JSON.parse(JSON.stringify(DEFAULT_SALE_PRESETS)),
       stock_in: [
         { name: 'Kandang', harga: 5625 },
         { name: 'Cibungur', harga: 5625 }
@@ -716,6 +841,13 @@
       ]
     };
 
+    const LOAN_TYPE_META = {
+      borrow_in: { label: 'Kas meminjam', sign: 1, badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      repay_out: { label: 'Bayar pinjaman usaha', sign: -1, badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+      lend_out: { label: 'Kas dipinjam', sign: -1, badge: 'bg-rose-50 text-rose-700 border-rose-200' },
+      return_in: { label: 'Pengembalian ke kas', sign: 1, badge: 'bg-sky-50 text-sky-700 border-sky-200' }
+    };
+
     const INITIAL_JANUARY_DATA = [];
 
     let entries = [];
@@ -727,6 +859,7 @@
       sisaAnnazah: 0,
       kasbonList: []
     };
+    let cashLoans = [];
     let activeCategory = 'sale';
     let confirmAction = null;
     let currentMonthSummary = null;
@@ -751,7 +884,8 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function toTitleCase(str) {
@@ -786,6 +920,31 @@
       };
     }
 
+    function normalizeSalePresets(raw) {
+      if (!Array.isArray(raw)) {
+        return JSON.parse(JSON.stringify(DEFAULT_SALE_PRESETS));
+      }
+      return raw.map(item => ({
+        name: String((item && item.name) || ''),
+        harga: Number(item && item.harga) || 0,
+        isKasbon: Boolean(item && item.isKasbon)
+      }));
+    }
+
+    function normalizeCashLoans(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .filter(item => item && typeof item === 'object')
+        .map((item, idx) => ({
+          id: String(item.id || ('loan-' + Date.now() + '-' + idx)),
+          date: String(item.date || ''),
+          name: String(item.name || '').trim(),
+          type: LOAN_TYPE_META[item.type] ? item.type : 'lend_out',
+          amount: Math.max(0, Number(item.amount) || 0),
+          note: String(item.note || '').trim()
+        }));
+    }
+
     function loadData() {
       try {
         const rawRoutine = localStorage.getItem(ROUTINE_KEY);
@@ -816,6 +975,16 @@
         if (rawInit) {
           initialBalance = normalizeInitialBalance(JSON.parse(rawInit));
         }
+        const rawPresets = localStorage.getItem(PRESETS_KEY);
+        if (rawPresets) {
+          PRESETS_BY_CAT.sale = normalizeSalePresets(JSON.parse(rawPresets));
+        } else {
+          PRESETS_BY_CAT.sale = JSON.parse(JSON.stringify(DEFAULT_SALE_PRESETS));
+        }
+        const rawLoans = localStorage.getItem(LOANS_KEY);
+        if (rawLoans) {
+          cashLoans = normalizeCashLoans(JSON.parse(rawLoans));
+        }
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -831,6 +1000,8 @@
       deletedEntries = [];
       routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
       initialBalance = { sisaModal: 0, sisaAnnazah: 0, kasbonList: [] };
+      PRESETS_BY_CAT.sale = JSON.parse(JSON.stringify(DEFAULT_SALE_PRESETS));
+      cashLoans = [];
       saveData();
     }
 
@@ -840,6 +1011,8 @@
         localStorage.setItem(ROUTINE_KEY, JSON.stringify(routineCustomers));
         localStorage.setItem(DELETED_KEY, JSON.stringify(deletedEntries));
         localStorage.setItem(INITIAL_BALANCE_KEY, JSON.stringify(initialBalance));
+        localStorage.setItem(PRESETS_KEY, JSON.stringify(PRESETS_BY_CAT.sale));
+        localStorage.setItem(LOANS_KEY, JSON.stringify(cashLoans));
       } catch (e) {
         toast('Gagal menyimpan ke memori browser');
       }
@@ -871,6 +1044,7 @@
       if (annazahEl) annazahEl.value = initialBalance.sisaAnnazah || 0;
 
       renderInitialKasbonList();
+      renderSalePresetsManager();
     }
 
     function onInitialBalanceInput() {
@@ -943,6 +1117,81 @@
       render();
     }
 
+    // --- Manajemen Tombol Nama Cepat Penjualan ---
+    function renderSalePresetsManager() {
+      const container = document.getElementById('salePresetsManagerList');
+      if (!container) return;
+
+      const list = PRESETS_BY_CAT.sale || [];
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-400 text-center">
+            Belum ada tombol nama cepat penjualan. Klik <strong>+ Tambah Tombol</strong> untuk menambahkan.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => `
+        <div class="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/80">
+          <div class="col-span-12 sm:col-span-5">
+            <input type="text" value="${esc(item.name)}"
+              oninput="updateSalePresetItem(${idx}, 'name', this.value)"
+              placeholder="Nama tombol (contoh: Mi Hasan)"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="col-span-5 sm:col-span-3">
+            <input type="number" min="0" step="25" value="${Number(item.harga) || 0}"
+              oninput="updateSalePresetItem(${idx}, 'harga', this.value)"
+              placeholder="Harga (Rp)"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="col-span-4 sm:col-span-2 flex items-center justify-center">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-700 select-none">
+              <input type="checkbox" ${item.isKasbon ? 'checked' : ''}
+                onchange="updateSalePresetItem(${idx}, 'isKasbon', this.checked)"
+                class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+              <span>Kasbon</span>
+            </label>
+          </div>
+          <div class="col-span-3 sm:col-span-2 text-right">
+            <button type="button" onclick="removeSalePresetRow(${idx})"
+              class="w-full py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addSalePresetRow() {
+      PRESETS_BY_CAT.sale.push({ name: '', harga: 8000, isKasbon: false });
+      saveData();
+      renderSalePresetsManager();
+      if (activeCategory === 'sale') renderPresetChips('sale');
+    }
+
+    function updateSalePresetItem(index, field, value) {
+      if (!PRESETS_BY_CAT.sale[index]) return;
+      if (field === 'name') {
+        PRESETS_BY_CAT.sale[index].name = value;
+      } else if (field === 'harga') {
+        PRESETS_BY_CAT.sale[index].harga = Number(value) || 0;
+      } else if (field === 'isKasbon') {
+        PRESETS_BY_CAT.sale[index].isKasbon = Boolean(value);
+      }
+      saveData();
+      if (activeCategory === 'sale') renderPresetChips('sale');
+    }
+
+    function removeSalePresetRow(index) {
+      PRESETS_BY_CAT.sale.splice(index, 1);
+      saveData();
+      renderSalePresetsManager();
+      if (activeCategory === 'sale') renderPresetChips('sale');
+      toast('Tombol cepat dihapus');
+    }
+
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -963,6 +1212,13 @@
       render();
     }
 
+    function scrollDailyListTop() {
+      const box = document.getElementById('dailyTableScrollBox');
+      if (box) {
+        box.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
     // =========================================================================
     // 3. MESIN PEMBUKUAN & ESTAFET SALDO LINTAS BULAN
     // =========================================================================
@@ -972,6 +1228,12 @@
       let sisaSusuPrev = 0;
       let sisaModalPrev = Number(initialBalance.sisaModal) || 0;
       let sisaAnnazahPrev = Number(initialBalance.sisaAnnazah) || 0;
+      let loanCashCumul = 0;
+
+      // Akumulasi posisi pinjaman per orang lintas bulan:
+      // netBalance > 0: orang tsb punya pinjaman dari kas (kas dipinjam > pengembalian)
+      // netBalance < 0: usaha berhutang ke orang tsb (kas meminjam > bayar pinjaman usaha)
+      const loanPeopleCumul = {};
 
       // Saldo kasbon awal per pelanggan (lintas bulan) dari pengaturan Saldo Awal
       let kasbonPrevByKey = {};
@@ -995,6 +1257,9 @@
 
       for (const m of allMonths) {
         const monthRows = entries.filter(e => (e.date || '').startsWith(m));
+        const monthLoans = cashLoans
+          .filter(l => (l.date || '').startsWith(m))
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
         const stokAwalCarry = (m === '2026-01') ? 0 : sisaSusuPrev;
         const sisaModalAwal = sisaModalPrev;
@@ -1094,6 +1359,29 @@
           }
         });
 
+        // Proses pinjaman kas bulan ini (terbawa lintas bulan)
+        monthLoans.forEach(l => {
+          const meta = LOAN_TYPE_META[l.type] || LOAN_TYPE_META.lend_out;
+          const amt = Number(l.amount) || 0;
+          const pKey = customerKey(l.name) || 'lainnya';
+          const pLabel = toTitleCase(l.name || 'Lainnya');
+
+          loanCashCumul += meta.sign * amt;
+
+          if (!loanPeopleCumul[pKey]) {
+            loanPeopleCumul[pKey] = {
+              key: pKey,
+              name: pLabel,
+              net: 0
+            };
+          } else if (l.name) {
+            loanPeopleCumul[pKey].name = pLabel;
+          }
+          // sign === -1 (kas dipinjam / bayar pinjaman usaha) menambah posisi piutang/mengurangi hutang usaha
+          // sign === +1 (kas meminjam / pengembalian ke kas) mengurangi posisi piutang/menambah hutang usaha
+          loanPeopleCumul[pKey].net += (-meta.sign) * amt;
+        });
+
         // Susu Cempe otomatis potong tagihan Kandang
         const cempeNilaiModal = cempeQty * HPP;
         const cempePotongKandang = cempeNilaiModal + cempeBayar;
@@ -1121,7 +1409,11 @@
         const sisaKasbonHasan = custMap['mi hasan'] ? custMap['mi hasan'].sisa : 0;
         const totalKasbonAktif = customerList.reduce((acc, c) => acc + (c.sisa > 0 ? c.sisa : 0), 0);
 
-        const uangYangAda = sisaModalAwal + totalPenjualan + annazahBayar - pembayaranModal - totalKasbonAktif;
+        const uangYangAda = sisaModalAwal + totalPenjualan + annazahBayar - pembayaranModal - totalKasbonAktif + loanCashCumul;
+
+        const loanPersonList = Object.values(loanPeopleCumul)
+          .map(p => ({ ...p }))
+          .sort((a, b) => Math.abs(b.net) - Math.abs(a.net) || a.name.localeCompare(b.name));
 
         const summary = {
           month: m,
@@ -1138,6 +1430,9 @@
           sisaKasbonHasan,
           totalKasbonAktif,
           kerugian,
+          loanCashCumul,
+          monthLoans,
+          loanPersonList,
           uangYangAda,
           suppliers: {
             cibungur: { qty: cibungurQty, bayar: cibungurBayar, sisa: sisaCibungur },
@@ -1189,8 +1484,10 @@
       document.querySelectorAll('.monthLabelText').forEach(el => el.textContent = label);
 
       updateCustomerDatalist(data);
+      updateLoanNameDatalist(data);
       renderDailyTable(data, label);
       renderSummaryView(data);
+      renderLoansView(data, label);
       renderKasbonView(data);
 
       if (window.lucide) lucide.createIcons();
@@ -1198,6 +1495,9 @@
 
     function updateCustomerDatalist(data) {
       const names = new Set(['Umum', 'Mi Hasan', 'Jana', 'Mamah', 'Abah', 'Ka Holid', 'Mi Usanah', 'Kandang', 'Cibungur', 'Susu Cempe', 'Bonus', 'Hilang', 'Annazah']);
+      (PRESETS_BY_CAT.sale || []).forEach(p => {
+        if (p.name && p.name.trim()) names.add(p.name.trim());
+      });
       entries.forEach(e => {
         if (e.name) names.add(e.name.trim());
       });
@@ -1205,6 +1505,20 @@
         data.customerList.forEach(c => names.add(c.name));
       }
       const dl = document.getElementById('customerDatalist');
+      if (dl) {
+        dl.innerHTML = Array.from(names).map(n => `<option value="${esc(n)}"></option>`).join('');
+      }
+    }
+
+    function updateLoanNameDatalist(data) {
+      const names = new Set(['Saya', 'Orang Tua']);
+      cashLoans.forEach(l => {
+        if (l.name) names.add(toTitleCase(l.name));
+      });
+      if (data && data.loanPersonList) {
+        data.loanPersonList.forEach(p => names.add(p.name));
+      }
+      const dl = document.getElementById('loanNameDatalist');
       if (dl) {
         dl.innerHTML = Array.from(names).map(n => `<option value="${esc(n)}"></option>`).join('');
       }
@@ -1291,7 +1605,7 @@
         </div>
       `).join('');
 
-      // Sub-bagian 2: Keuangan & Modal (4 angka atas tetap ada, Kasbon Mi Hasan dilepas karena ada di tab Kasbon)
+      // Sub-bagian 2: Keuangan & Modal
       const financeItems = [
         { label: 'Sisa Modal Awal', val: rp(data.sisaModalAwal) },
         { label: 'Total Penjualan', val: rp(data.totalPenjualan), green: true },
@@ -1361,6 +1675,141 @@
           </div>
         </div>
       `).join('');
+    }
+
+    function renderLoansView(data, label) {
+      const dateInput = document.getElementById('loanDateInput');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getTodayLocalISO();
+      }
+
+      const activePeople = (data.loanPersonList || []).filter(p => p.net !== 0);
+      const badgeEl = document.getElementById('loanTotalBadge');
+      if (badgeEl) {
+        const netTotal = data.loanCashCumul || 0;
+        const netLabel = netTotal === 0
+          ? 'Dampak Kas: Rp0'
+          : (netTotal > 0 ? `Dampak Kas: +${rp(netTotal)}` : `Dampak Kas: ${rp(netTotal)}`);
+        badgeEl.textContent = `${activePeople.length} orang aktif • ${netLabel}`;
+      }
+
+      const summaryContainer = document.getElementById('loanPersonSummaryList');
+      if (summaryContainer) {
+        if (activePeople.length === 0) {
+          summaryContainer.innerHTML = `
+            <div class="col-span-full p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-400 text-center">
+              Tidak ada sisa pinjaman aktif sampai ${label}.
+            </div>
+          `;
+        } else {
+          summaryContainer.innerHTML = activePeople.map(p => {
+            const isOwedToCash = p.net > 0;
+            const roleText = isOwedToCash ? 'Pinjam dari kas (Piutang kas)' : 'Kas meminjam (Hutang usaha)';
+            const amountText = rp(Math.abs(p.net));
+            const cardStyle = isOwedToCash
+              ? 'border-rose-200 bg-rose-50/30'
+              : 'border-amber-200 bg-amber-50/30';
+            const textStyle = isOwedToCash ? 'text-rose-600' : 'text-amber-700';
+            return `
+              <div class="p-3 rounded-xl border ${cardStyle} flex items-center justify-between gap-2">
+                <div>
+                  <span class="block text-sm font-extrabold text-slate-900">${esc(p.name)}</span>
+                  <span class="block text-[11px] text-slate-500">${roleText}</span>
+                </div>
+                <span class="text-sm font-extrabold ${textStyle} whitespace-nowrap">${amountText}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const tbody = document.getElementById('loanHistoryBody');
+      if (tbody) {
+        const rows = data.monthLoans || [];
+        if (rows.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-6 px-3 text-center text-slate-400">
+                Belum ada mutasi pinjaman kas pada bulan ${label}.
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = rows.map(l => {
+            const meta = LOAN_TYPE_META[l.type] || LOAN_TYPE_META.lend_out;
+            const signedStr = `${meta.sign > 0 ? '+' : '-'}${rp(l.amount)}`;
+            const amtColor = meta.sign > 0 ? 'text-emerald-700' : 'text-rose-600';
+            return `
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-2.5 px-3 whitespace-nowrap text-slate-600">${fmtDate(l.date)}</td>
+                <td class="py-2.5 px-3 font-bold text-slate-900">${esc(l.name)}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded border ${meta.badge}">
+                    ${meta.label}
+                  </span>
+                </td>
+                <td class="py-2.5 px-3 text-right font-extrabold ${amtColor} whitespace-nowrap">${signedStr}</td>
+                <td class="py-2.5 px-3 text-slate-500">${esc(l.note || '-')}</td>
+                <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                  <button type="button" onclick="askDeleteLoan('${esc(l.id)}')"
+                    class="text-slate-400 hover:text-rose-600 font-semibold text-xs px-1.5 py-1">
+                    Hapus
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function handleAddLoan(e) {
+      e.preventDefault();
+      const date = document.getElementById('loanDateInput').value;
+      const name = document.getElementById('loanNameInput').value.trim();
+      const type = document.getElementById('loanTypeSelect').value;
+      const amount = Number(document.getElementById('loanAmountInput').value) || 0;
+      const note = document.getElementById('loanNoteInput').value.trim();
+
+      if (!date || !name || amount <= 0 || !LOAN_TYPE_META[type]) {
+        toast('Lengkapi tanggal, nama, dan jumlah pinjaman');
+        return;
+      }
+
+      cashLoans.push({
+        id: 'loan-' + Date.now(),
+        date,
+        name: toTitleCase(name),
+        type,
+        amount,
+        note
+      });
+
+      document.getElementById('loanNameInput').value = '';
+      document.getElementById('loanAmountInput').value = '';
+      document.getElementById('loanNoteInput').value = '';
+
+      const loanMonth = date.slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(loanMonth) && parseInt(loanMonth.slice(0, 4), 10) >= 2026) {
+        populateMonthFilter(loanMonth);
+      }
+
+      saveData();
+      render();
+      toast('Catatan pinjaman tersimpan');
+    }
+
+    function askDeleteLoan(id) {
+      document.getElementById('confirmHeading').textContent = 'Hapus Catatan Pinjaman?';
+      document.getElementById('confirmBody').textContent = 'Baris pinjaman kas ini akan dihapus dan Uang yang Ada akan dihitung ulang.';
+      document.getElementById('confirmOkBtn').textContent = 'Ya, Hapus';
+      confirmAction = () => {
+        cashLoans = cashLoans.filter(x => x.id !== id);
+        saveData();
+        render();
+        toast('Catatan pinjaman dihapus');
+      };
+      document.getElementById('confirmBox').classList.remove('hidden');
     }
 
     function renderKasbonView(data) {
@@ -1594,6 +2043,23 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function renderPresetChips(cat) {
+      const container = document.getElementById('presetChips');
+      if (!container) return;
+      const chips = (PRESETS_BY_CAT[cat] || []).filter(c => String(c.name || '').trim() !== '');
+      container.innerHTML = '';
+      chips.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 text-xs font-semibold transition';
+        btn.textContent = c.name;
+        btn.addEventListener('click', () => {
+          applyPreset(c.name, Number(c.harga) || 0, Boolean(c.isKasbon));
+        });
+        container.appendChild(btn);
+      });
+    }
+
     function selectCategory(cat) {
       activeCategory = cat;
       document.querySelectorAll('.cat-pill').forEach(btn => {
@@ -1631,13 +2097,7 @@
         }
       }
 
-      const chips = PRESETS_BY_CAT[cat] || [];
-      document.getElementById('presetChips').innerHTML = chips.map(c => `
-        <button type="button" onclick="applyPreset('${esc(c.name)}', ${c.harga}, ${c.isKasbon ? 'true' : 'false'})"
-          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 text-xs font-semibold transition">
-          ${esc(c.name)}
-        </button>
-      `).join('');
+      renderPresetChips(cat);
     }
 
     function applyPreset(name, harga, isKasbonFlag) {
@@ -1645,9 +2105,14 @@
       document.getElementById('entryHarga').value = harga;
       if (activeCategory === 'sale') {
         const key = customerKey(name);
-        const shouldKasbon = isKasbonFlag || isRoutineCustomer(key) || (currentMonthSummary && currentMonthSummary.custMap[key] && currentMonthSummary.custMap[key].sisa > 0);
-        document.getElementById('entryIsKasbon').checked = Boolean(shouldKasbon);
-        document.getElementById('entryIsRoutine').checked = isRoutineCustomer(key);
+        if (key === 'umum') {
+          document.getElementById('entryIsKasbon').checked = false;
+          document.getElementById('entryIsRoutine').checked = false;
+        } else {
+          const shouldKasbon = isKasbonFlag || isRoutineCustomer(key) || (currentMonthSummary && currentMonthSummary.custMap[key] && currentMonthSummary.custMap[key].sisa > 0);
+          document.getElementById('entryIsKasbon').checked = Boolean(shouldKasbon);
+          document.getElementById('entryIsRoutine').checked = isRoutineCustomer(key);
+        }
       }
       updateFormTotal();
     }
@@ -1661,9 +2126,14 @@
         document.getElementById('entryIsRoutine').checked = false;
         return;
       }
+      const preset = (PRESETS_BY_CAT.sale || []).find(p => customerKey(p.name) === key);
       const hasActiveDebt = currentMonthSummary && currentMonthSummary.custMap[key] && currentMonthSummary.custMap[key].sisa > 0;
       const routine = isRoutineCustomer(key);
-      if (routine || hasActiveDebt) {
+      if (preset) {
+        document.getElementById('entryHarga').value = Number(preset.harga) || 0;
+        document.getElementById('entryIsKasbon').checked = Boolean(preset.isKasbon || routine || hasActiveDebt);
+        updateFormTotal();
+      } else if (routine || hasActiveDebt) {
         document.getElementById('entryIsKasbon').checked = true;
       }
       document.getElementById('entryIsRoutine').checked = routine;
@@ -1694,7 +2164,6 @@
 
     function openModal(defaultCat = null, editId = null) {
       const modal = document.getElementById('entryModal');
-      const m = getSelectedMonth();
 
       if (editId) {
         const item = entries.find(x => x.id === editId);
@@ -1716,13 +2185,22 @@
         document.getElementById('entryId').value = '';
         selectCategory(defaultCat || 'sale');
         document.getElementById('entryDate').value = getTodayLocalISO();
-        document.getElementById('entryName').value = defaultCat === 'stock_in' ? 'Kandang' : 'Umum';
+        if (defaultCat === 'stock_in') {
+          document.getElementById('entryName').value = 'Kandang';
+          document.getElementById('entryHarga').value = 5625;
+          document.getElementById('entryIsKasbon').checked = false;
+          document.getElementById('entryIsRoutine').checked = false;
+        } else {
+          const firstSale = (PRESETS_BY_CAT.sale && PRESETS_BY_CAT.sale[0]) || { name: 'Umum', harga: 10000, isKasbon: false };
+          document.getElementById('entryName').value = firstSale.name;
+          document.getElementById('entryHarga').value = Number(firstSale.harga) || 0;
+          const fKey = customerKey(firstSale.name);
+          document.getElementById('entryIsKasbon').checked = fKey !== 'umum' && Boolean(firstSale.isKasbon);
+          document.getElementById('entryIsRoutine').checked = fKey !== 'umum' && isRoutineCustomer(fKey);
+        }
         document.getElementById('entryQty').value = '';
-        document.getElementById('entryHarga').value = defaultCat === 'stock_in' ? 5625 : 10000;
         document.getElementById('entryBayar').value = '0';
         document.getElementById('entryNote').value = '';
-        document.getElementById('entryIsKasbon').checked = false;
-        document.getElementById('entryIsRoutine').checked = false;
         updateFormTotal();
       }
 
@@ -1748,8 +2226,8 @@
       document.getElementById('modalTitle').textContent = `Bayar Kasbon — ${customerName}`;
       document.getElementById('entryName').value = customerName;
       document.getElementById('entryQty').value = '0';
-      const preset = PRESETS_BY_CAT.sale.find(p => p.name.toLowerCase() === customerName.toLowerCase());
-      document.getElementById('entryHarga').value = preset ? preset.harga : 8000;
+      const preset = (PRESETS_BY_CAT.sale || []).find(p => customerKey(p.name) === customerKey(customerName));
+      document.getElementById('entryHarga').value = preset ? (Number(preset.harga) || 0) : 8000;
       document.getElementById('entryIsKasbon').checked = true;
       document.getElementById('entryIsRoutine').checked = isRoutineCustomer(customerKey(customerName));
       document.getElementById('entryNote').value = 'Bayar kasbon';
@@ -1945,7 +2423,7 @@
 
     function askResetData() {
       document.getElementById('confirmHeading').textContent = 'Reset ke Data Awal?';
-      document.getElementById('confirmBody').textContent = 'Semua catatan transaksi dan saldo awal akan dikosongkan.';
+      document.getElementById('confirmBody').textContent = 'Semua catatan transaksi, pinjaman kas, dan saldo awal akan dikosongkan.';
       document.getElementById('confirmOkBtn').textContent = 'Ya, Reset';
       confirmAction = () => {
         const nowIso = new Date().toISOString();
@@ -1960,11 +2438,12 @@
         entries = JSON.parse(JSON.stringify(INITIAL_JANUARY_DATA));
         routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
         initialBalance = { sisaModal: 0, sisaAnnazah: 0, kasbonList: [] };
+        cashLoans = [];
         saveData();
         populateBackupSettingsUI();
-        populateMonthFilter('2026-01');
+        populateMonthFilter(getCurrentDeviceMonth());
         render();
-        toast('Data dan saldo awal dikosongkan');
+        toast('Data, pinjaman kas, dan saldo awal dikosongkan');
       };
       document.getElementById('confirmBox').classList.remove('hidden');
     }
@@ -2010,7 +2489,9 @@
       const payload = {
         entries,
         routineCustomers,
-        initialBalance
+        initialBalance,
+        salePresets: PRESETS_BY_CAT.sale,
+        cashLoans
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -2027,24 +2508,72 @@
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
+          let nextEntries = null;
+          let nextRoutine = null;
+          let nextInitBalance = null;
+          let nextSalePresets = null;
+          let nextCashLoans = null;
+
           if (Array.isArray(parsed)) {
-            entries = parsed;
+            nextEntries = parsed;
           } else if (parsed && Array.isArray(parsed.entries)) {
-            entries = parsed.entries;
+            nextEntries = parsed.entries;
             if (Array.isArray(parsed.routineCustomers)) {
-              routineCustomers = parsed.routineCustomers.map(customerKey);
+              nextRoutine = parsed.routineCustomers.map(customerKey);
             }
             if (parsed.initialBalance && typeof parsed.initialBalance === 'object') {
-              initialBalance = normalizeInitialBalance(parsed.initialBalance);
+              nextInitBalance = normalizeInitialBalance(parsed.initialBalance);
+            }
+            if (Array.isArray(parsed.salePresets)) {
+              nextSalePresets = normalizeSalePresets(parsed.salePresets);
+            }
+            if (Array.isArray(parsed.cashLoans)) {
+              nextCashLoans = normalizeCashLoans(parsed.cashLoans);
             }
           } else {
             throw new Error('Format salah');
           }
-          saveData();
-          populateBackupSettingsUI();
-          populateMonthFilter();
-          render();
-          toast('Data berhasil dipulihkan');
+
+          document.getElementById('confirmHeading').textContent = 'Pulihkan Data Backup?';
+          document.getElementById('confirmBody').textContent = `Data pembukuan saat ini akan diganti dengan isi file backup (${nextEntries.length} transaksi). Lanjutkan?`;
+          document.getElementById('confirmOkBtn').textContent = 'Ya, Pulihkan';
+          confirmAction = () => {
+            const nowIso = new Date().toISOString();
+            const restoredIds = new Set();
+
+            entries = nextEntries.map(item => {
+              const copy = {
+                ...item,
+                updatedAt: nowIso
+              };
+              if (copy.id) {
+                restoredIds.add(String(copy.id));
+              }
+              return copy;
+            });
+
+            deletedEntries = deletedEntries.filter(d => !restoredIds.has(String(d.id)));
+
+            if (nextRoutine !== null) {
+              routineCustomers = nextRoutine;
+            }
+            if (nextInitBalance !== null) {
+              initialBalance = nextInitBalance;
+            }
+            if (nextSalePresets !== null) {
+              PRESETS_BY_CAT.sale = nextSalePresets;
+            }
+            if (nextCashLoans !== null) {
+              cashLoans = nextCashLoans;
+            }
+
+            saveData();
+            populateBackupSettingsUI();
+            populateMonthFilter(getCurrentDeviceMonth());
+            render();
+            toast('Data berhasil dipulihkan');
+          };
+          document.getElementById('confirmBox').classList.remove('hidden');
         } catch (err) {
           toast('File JSON tidak valid');
         }
@@ -2062,7 +2591,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
       populateBackupSettingsUI();
-      populateMonthFilter('2026-01');
+      populateMonthFilter(getCurrentDeviceMonth());
+      const loanDateEl = document.getElementById('loanDateInput');
+      if (loanDateEl) loanDateEl.value = getTodayLocalISO();
       render();
     });
 
