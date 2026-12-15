@@ -124,7 +124,7 @@
       </button>
       <button id="btnTab-backup" onclick="switchTab('backup')"
         class="text-slate-600 hover:bg-slate-50 py-2.5 px-2 rounded-xl font-bold text-[11px] sm:text-sm transition truncate">
-        Cadangkan Data
+        Pengaturan
       </button>
     </div>
   </nav>
@@ -237,86 +237,6 @@
         </div>
 
       </div>
-
-      <!-- PINJAMAN KAS PER ORANG -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Catatan Pinjaman Kas per Orang</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Memengaruhi <strong>Uang yang Ada</strong> lintas bulan tanpa mengubah keuntungan, modal, atau kasbon pelanggan.</p>
-          </div>
-          <span id="loanTotalBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Total Aktif: Rp0</span>
-        </div>
-
-        <form id="loanForm" onsubmit="handleAddLoan(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
-          <div class="sm:col-span-3">
-            <label for="loanDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal</label>
-            <input type="date" id="loanDateInput" required
-              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="sm:col-span-3">
-            <label for="loanNameInput" class="block text-[11px] font-bold text-slate-600 mb-1">Nama</label>
-            <input type="text" id="loanNameInput" list="loanNameDatalist" required placeholder="Contoh: Saya, Orang Tua..."
-              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <datalist id="loanNameDatalist"></datalist>
-          </div>
-          <div class="sm:col-span-3">
-            <label for="loanTypeSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Transaksi</label>
-            <select id="loanTypeSelect"
-              class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="borrow_in">Kas meminjam (+ Kas)</option>
-              <option value="repay_out">Bayar pinjaman usaha (- Kas)</option>
-              <option value="lend_out">Kas dipinjam (- Kas)</option>
-              <option value="return_in">Pengembalian ke kas (+ Kas)</option>
-            </select>
-          </div>
-          <div class="sm:col-span-3">
-            <label for="loanAmountInput" class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah (Rp)</label>
-            <input type="number" id="loanAmountInput" min="1" step="1" required placeholder="0"
-              class="w-full px-3 py-2 text-xs sm:text-sm font-extrabold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="sm:col-span-9">
-            <input type="text" id="loanNoteInput" placeholder="Catatan opsional (misal: pinjam sementara operasional)..."
-              class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="sm:col-span-3">
-            <button type="submit"
-              class="w-full h-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">
-              + Catat Pinjaman
-            </button>
-          </div>
-        </form>
-
-        <!-- Sisa Pinjaman per Orang -->
-        <div class="space-y-2">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Sisa Pinjaman per Orang (s/d <span class="monthLabelText">Januari 2026</span>)</h3>
-          <div id="loanPersonSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <!-- Diisi JS -->
-          </div>
-        </div>
-
-        <!-- Riwayat Pinjaman Bulan Aktif -->
-        <div class="space-y-2 pt-2 border-t border-slate-100">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Mutasi Pinjaman Kas (<span class="monthLabelText">Januari 2026</span>)</h3>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
-                  <th class="py-2.5 px-3 whitespace-nowrap">Tanggal</th>
-                  <th class="py-2.5 px-3">Nama</th>
-                  <th class="py-2.5 px-3">Jenis</th>
-                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Jumlah</th>
-                  <th class="py-2.5 px-3">Catatan</th>
-                  <th class="py-2.5 px-3 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="loanHistoryBody" class="divide-y divide-slate-100">
-                <!-- Diisi JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- ==================== TAB 3: KASBON ==================== -->
@@ -421,9 +341,98 @@
         </div>
       </div>
 
+      <!-- PINJAMAN KAS PER ORANG (DIPINDAH DARI RINGKASAN, AWALNYA TERTUTUP) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Catatan Pinjaman Kas per Orang</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Memengaruhi <strong>Uang yang Ada</strong> lintas bulan tanpa mengubah keuntungan, modal, atau kasbon pelanggan.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="loanTotalBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Total Aktif: Rp0</span>
+            <button type="button" onclick="toggleCollapsibleSection('loansCardBody', 'loansCardToggleIcon', 'loansCardToggleText')"
+              class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl transition shrink-0">
+              <span id="loansCardToggleText">Buka</span>
+              <i id="loansCardToggleIcon" data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="loansCardBody" class="hidden space-y-4 pt-4 mt-3 border-t border-slate-100">
+          <form id="loanForm" onsubmit="handleAddLoan(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
+            <div class="sm:col-span-3">
+              <label for="loanDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal</label>
+              <input type="date" id="loanDateInput" required
+                class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="loanNameInput" class="block text-[11px] font-bold text-slate-600 mb-1">Nama</label>
+              <input type="text" id="loanNameInput" list="loanNameDatalist" required placeholder="Contoh: Saya, Orang Tua..."
+                class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <datalist id="loanNameDatalist"></datalist>
+            </div>
+            <div class="sm:col-span-3">
+              <label for="loanTypeSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Transaksi</label>
+              <select id="loanTypeSelect"
+                class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="borrow_in">Kas meminjam (+ Kas)</option>
+                <option value="repay_out">Bayar pinjaman usaha (- Kas)</option>
+                <option value="lend_out">Kas dipinjam (- Kas)</option>
+                <option value="return_in">Pengembalian ke kas (+ Kas)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label for="loanAmountInput" class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah (Rp)</label>
+              <input type="number" id="loanAmountInput" inputmode="numeric" min="1" step="1" required placeholder="0"
+                class="w-full px-3 py-2 text-xs sm:text-sm font-extrabold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="sm:col-span-9">
+              <input type="text" id="loanNoteInput" placeholder="Catatan opsional (misal: pinjam sementara operasional)..."
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <button type="submit"
+                class="w-full h-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">
+                + Catat Pinjaman
+              </button>
+            </div>
+          </form>
+
+          <!-- Sisa Pinjaman per Orang -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Sisa Pinjaman per Orang (s/d <span class="monthLabelText">Januari 2026</span>)</h3>
+            <div id="loanPersonSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <!-- Diisi JS -->
+            </div>
+          </div>
+
+          <!-- Riwayat Pinjaman Bulan Aktif -->
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Mutasi Pinjaman Kas (<span class="monthLabelText">Januari 2026</span>)</h3>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                    <th class="py-2.5 px-3 whitespace-nowrap">Tanggal</th>
+                    <th class="py-2.5 px-3">Nama</th>
+                    <th class="py-2.5 px-3">Jenis</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap">Jumlah</th>
+                    <th class="py-2.5 px-3">Catatan</th>
+                    <th class="py-2.5 px-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="loanHistoryBody" class="divide-y divide-slate-100">
+                  <!-- Diisi JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
 
-    <!-- ==================== TAB 4: CADANGKAN DATA & PENGATURAN ==================== -->
+    <!-- ==================== TAB 4: PENGATURAN ==================== -->
     <div id="view-backup" class="hidden space-y-4">
 
       <!-- KARTU 1: SINKRONISASI GOOGLE SHEETS (SATU ARAH) -->
@@ -460,7 +469,7 @@
         </div>
       </div>
 
-      <!-- KARTU 2: SALDO AWAL (JANUARI 2026) -->
+      <!-- KARTU 2: SALDO AWAL & TAMBAH MODAL -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
         <div class="pb-3 border-b border-slate-100">
           <h2 class="text-base font-extrabold text-slate-900">Saldo Awal Pembukuan</h2>
@@ -471,7 +480,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="initSisaModalInput" class="block text-xs font-bold text-slate-600 mb-1">Sisa Modal Awal (Rp)</label>
+            <label for="initSisaModalInput" class="block text-xs font-bold text-slate-600 mb-1">Modal Awal (Rp)</label>
             <input type="number" id="initSisaModalInput" step="25" value="0" oninput="onInitialBalanceInput()"
               class="w-full px-3.5 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
           </div>
@@ -482,7 +491,52 @@
           </div>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+        <!-- Tambah Modal -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">Tambah Modal</h3>
+              <p class="text-[11px] text-slate-500">Suntikan modal baru pada bulan tertentu (menambah Modal &amp; Uang yang Ada tanpa mengubah keuntungan).</p>
+            </div>
+            <button type="button" onclick="toggleCollapsibleSection('capitalHistoryWrapper', 'capitalHistoryToggleIcon', 'capitalHistoryToggleText')"
+              class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl transition shrink-0">
+              <span id="capitalHistoryToggleText">Buka Riwayat</span>
+              <i id="capitalHistoryToggleIcon" data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <form id="capitalAddForm" onsubmit="handleAddCapital(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80">
+            <div class="sm:col-span-3">
+              <label for="capitalDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal</label>
+              <input type="date" id="capitalDateInput" required
+                class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="capitalAmountInput" class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah (Rp)</label>
+              <input type="number" id="capitalAmountInput" inputmode="numeric" min="1" step="1" required placeholder="0"
+                class="w-full px-3 py-2 text-xs sm:text-sm font-extrabold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="capitalNoteInput" class="block text-[11px] font-bold text-slate-600 mb-1">Catatan (Opsional)</label>
+              <input type="text" id="capitalNoteInput" placeholder="Contoh: Tambah stok botol / modal..."
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button type="submit"
+                class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">
+                + Tambah Modal
+              </button>
+            </div>
+          </form>
+
+          <div id="capitalHistoryWrapper" class="hidden space-y-2">
+            <div id="capitalHistoryList" class="space-y-2">
+              <!-- Diisi JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">Daftar Kasbon Awal Pelanggan</h3>
@@ -500,30 +554,39 @@
         </div>
       </div>
 
-      <!-- KARTU 3: TOMBOL NAMA CEPAT PENJUALAN -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+      <!-- KARTU 3: TOMBOL NAMA CEPAT PENJUALAN (AWALNYA TERTUTUP) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-extrabold text-slate-900">Tombol Nama Cepat Penjualan</h2>
             <p class="text-xs text-slate-500 mt-0.5">
               Atur daftar tombol cepat di form Penjualan beserta harga satuan &amp; status kasbon bawaan. Menghapus tombol tidak menghapus riwayat transaksi.
             </p>
           </div>
-          <button type="button" onclick="addSalePresetRow()"
-            class="bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-slate-200 transition shrink-0">
-            + Tambah Tombol
+          <button type="button" onclick="toggleCollapsibleSection('salePresetsCardBody', 'salePresetsToggleIcon', 'salePresetsToggleText')"
+            class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl transition shrink-0">
+            <span id="salePresetsToggleText">Buka</span>
+            <i id="salePresetsToggleIcon" data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
           </button>
         </div>
 
-        <div id="salePresetsManagerList" class="space-y-2">
-          <!-- Diisi JS -->
+        <div id="salePresetsCardBody" class="hidden space-y-3 pt-4 mt-3 border-t border-slate-100">
+          <div class="flex justify-end">
+            <button type="button" onclick="addSalePresetRow()"
+              class="bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-slate-200 transition shrink-0">
+              + Tambah Tombol
+            </button>
+          </div>
+          <div id="salePresetsManagerList" class="space-y-2">
+            <!-- Diisi JS -->
+          </div>
         </div>
       </div>
 
-      <!-- KARTU 4: CADANGKAN DATA & PENGATURAN -->
+      <!-- KARTU 4: CADANGKAN & PULIHKAN DATA -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
         <div class="pb-3 border-b border-slate-100">
-          <h2 class="text-base font-extrabold text-slate-900">Cadangkan Data &amp; Pengaturan</h2>
+          <h2 class="text-base font-extrabold text-slate-900">Cadangkan &amp; Pulihkan Data</h2>
           <p class="text-xs text-slate-500 mt-0.5">
             Data tersimpan otomatis di memori browser perangkat ini. Unduh file backup secara berkala agar catatan tetap aman.
           </p>
@@ -548,7 +611,7 @@
             </div>
             <div>
               <span class="block text-sm font-extrabold text-slate-900">Backup Penuh (JSON)</span>
-              <span class="block text-xs text-slate-500 mt-0.5">Simpan seluruh data semua bulan, saldo awal, tombol cepat, pinjaman &amp; langganan rutin ke file.</span>
+              <span class="block text-xs text-slate-500 mt-0.5">Simpan seluruh data semua bulan, saldo awal, tambah modal, tombol cepat, pinjaman &amp; langganan rutin ke file.</span>
             </div>
           </button>
 
@@ -570,7 +633,7 @@
             </div>
             <div>
               <span class="block text-sm font-extrabold text-rose-950">Reset ke Data Awal</span>
-              <span class="block text-xs text-rose-800/80 mt-0.5">Kosongkan seluruh catatan transaksi, pinjaman kas, dan saldo awal pembukuan.</span>
+              <span class="block text-xs text-rose-800/80 mt-0.5">Kosongkan seluruh catatan transaksi, pinjaman kas, tambah modal, dan saldo awal pembukuan.</span>
             </div>
           </button>
         </div>
@@ -656,12 +719,12 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label id="entryQtyLabel" for="entryQty" class="block text-xs font-bold text-slate-600 mb-1">Jumlah Terjual (Botol)</label>
-            <input type="number" id="entryQty" min="0" step="1" value="0" oninput="updateFormTotal()"
+            <input type="number" id="entryQty" inputmode="numeric" min="0" step="1" value="0" oninput="updateFormTotal()"
               class="w-full px-3.5 py-2.5 text-base font-extrabold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
           </div>
           <div>
             <label for="entryHarga" class="block text-xs font-bold text-slate-600 mb-1">Harga Satuan (Rp)</label>
-            <input type="number" id="entryHarga" min="0" step="25" value="0" oninput="updateFormTotal()"
+            <input type="number" id="entryHarga" inputmode="numeric" min="0" step="25" value="0" oninput="updateFormTotal()"
               class="w-full px-3.5 py-2.5 text-base font-extrabold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
           </div>
         </div>
@@ -681,7 +744,7 @@
               Lunas
             </button>
           </div>
-          <input type="number" id="entryBayar" min="0" step="25" value="0"
+          <input type="number" id="entryBayar" inputmode="numeric" min="0" step="25" value="0"
             class="w-full px-3.5 py-2.5 text-base font-extrabold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
           <p id="bayarHintText" class="text-[11px] text-slate-500 mt-1">Jika bukan Kasbon &amp; Bayar 0, dianggap transaksi tunai lunas.</p>
         </div>
@@ -735,6 +798,7 @@
     const INITIAL_BALANCE_KEY = 'hanaafia_farm_init_balance_v1';
     const PRESETS_KEY = 'hanaafia_farm_presets_v1';
     const LOANS_KEY = 'hanaafia_farm_loans_v1';
+    const CAPITAL_KEY = 'hanaafia_farm_capital_v1';
     const HPP = 5625;
 
     const MONTH_NAMES_ID = [
@@ -768,6 +832,12 @@
       cashLoans.forEach(l => {
         if (l.date && /^\d{4}-\d{2}/.test(l.date)) {
           const y = parseInt(l.date.slice(0, 4), 10);
+          if (y > maxYear) maxYear = y;
+        }
+      });
+      capitalAdds.forEach(c => {
+        if (c.date && /^\d{4}-\d{2}/.test(c.date)) {
+          const y = parseInt(c.date.slice(0, 4), 10);
           if (y > maxYear) maxYear = y;
         }
       });
@@ -860,6 +930,7 @@
       kasbonList: []
     };
     let cashLoans = [];
+    let capitalAdds = [];
     let activeCategory = 'sale';
     let confirmAction = null;
     let currentMonthSummary = null;
@@ -905,6 +976,24 @@
       return routineCustomers.includes(key);
     }
 
+    function toggleCollapsibleSection(bodyId, iconId, textId, openLabel = 'Buka', closeLabel = 'Tutup') {
+      const body = document.getElementById(bodyId);
+      const icon = document.getElementById(iconId);
+      const text = document.getElementById(textId);
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      if (isHidden) {
+        body.classList.remove('hidden');
+        if (icon) icon.setAttribute('data-lucide', 'chevron-up');
+        if (text) text.textContent = closeLabel;
+      } else {
+        body.classList.add('hidden');
+        if (icon) icon.setAttribute('data-lucide', 'chevron-down');
+        if (text) text.textContent = openLabel;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
     function normalizeInitialBalance(raw) {
       const obj = (raw && typeof raw === 'object') ? raw : {};
       const list = Array.isArray(obj.kasbonList)
@@ -940,6 +1029,18 @@
           date: String(item.date || ''),
           name: String(item.name || '').trim(),
           type: LOAN_TYPE_META[item.type] ? item.type : 'lend_out',
+          amount: Math.max(0, Number(item.amount) || 0),
+          note: String(item.note || '').trim()
+        }));
+    }
+
+    function normalizeCapitalAdds(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .filter(item => item && typeof item === 'object')
+        .map((item, idx) => ({
+          id: String(item.id || ('cap-' + Date.now() + '-' + idx)),
+          date: String(item.date || ''),
           amount: Math.max(0, Number(item.amount) || 0),
           note: String(item.note || '').trim()
         }));
@@ -985,6 +1086,10 @@
         if (rawLoans) {
           cashLoans = normalizeCashLoans(JSON.parse(rawLoans));
         }
+        const rawCapital = localStorage.getItem(CAPITAL_KEY);
+        if (rawCapital) {
+          capitalAdds = normalizeCapitalAdds(JSON.parse(rawCapital));
+        }
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -1002,6 +1107,7 @@
       initialBalance = { sisaModal: 0, sisaAnnazah: 0, kasbonList: [] };
       PRESETS_BY_CAT.sale = JSON.parse(JSON.stringify(DEFAULT_SALE_PRESETS));
       cashLoans = [];
+      capitalAdds = [];
       saveData();
     }
 
@@ -1013,6 +1119,7 @@
         localStorage.setItem(INITIAL_BALANCE_KEY, JSON.stringify(initialBalance));
         localStorage.setItem(PRESETS_KEY, JSON.stringify(PRESETS_BY_CAT.sale));
         localStorage.setItem(LOANS_KEY, JSON.stringify(cashLoans));
+        localStorage.setItem(CAPITAL_KEY, JSON.stringify(capitalAdds));
       } catch (e) {
         toast('Gagal menyimpan ke memori browser');
       }
@@ -1043,6 +1150,12 @@
       if (modalEl) modalEl.value = initialBalance.sisaModal || 0;
       if (annazahEl) annazahEl.value = initialBalance.sisaAnnazah || 0;
 
+      const capDateEl = document.getElementById('capitalDateInput');
+      if (capDateEl && !capDateEl.value) {
+        capDateEl.value = getTodayLocalISO();
+      }
+
+      renderCapitalAddsList();
       renderInitialKasbonList();
       renderSalePresetsManager();
     }
@@ -1054,6 +1167,93 @@
       initialBalance.sisaAnnazah = Number(annazahEl ? annazahEl.value : 0) || 0;
       saveData();
       render();
+    }
+
+    // --- Manajemen Tambah Modal ---
+    function renderCapitalAddsList() {
+      const container = document.getElementById('capitalHistoryList');
+      if (!container) return;
+
+      if (!capitalAdds || capitalAdds.length === 0) {
+        container.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-400 text-center">
+            Belum ada riwayat tambah modal.
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...capitalAdds].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      container.innerHTML = sorted.map(item => {
+        const ym = (item.date || '').slice(0, 7);
+        const bulanText = formatMonthLabel(ym) || '-';
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900">${fmtDate(item.date)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(bulanText)}</span>
+                <span class="text-xs sm:text-sm font-extrabold text-emerald-700">+${rp(item.amount)}</span>
+              </div>
+              ${item.note ? `<p class="text-[11px] text-slate-500 mt-0.5">${esc(item.note)}</p>` : ''}
+            </div>
+            <button type="button" onclick="askDeleteCapitalAdd('${esc(item.id)}')"
+              class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition shrink-0">
+              Hapus
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddCapital(e) {
+      e.preventDefault();
+      const dateEl = document.getElementById('capitalDateInput');
+      const amtEl = document.getElementById('capitalAmountInput');
+      const noteEl = document.getElementById('capitalNoteInput');
+
+      const date = dateEl ? dateEl.value : '';
+      const amount = Number(amtEl ? amtEl.value : 0) || 0;
+      const note = noteEl ? noteEl.value.trim() : '';
+
+      if (!date || amount <= 0) {
+        toast('Isi tanggal dan jumlah tambah modal');
+        return;
+      }
+
+      capitalAdds.push({
+        id: 'cap-' + Date.now(),
+        date,
+        amount,
+        note
+      });
+
+      if (amtEl) amtEl.value = '';
+      if (noteEl) noteEl.value = '';
+
+      const capMonth = date.slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(capMonth) && parseInt(capMonth.slice(0, 4), 10) >= 2026) {
+        populateMonthFilter(capMonth);
+      }
+
+      saveData();
+      renderCapitalAddsList();
+      render();
+      toast('Tambah modal tersimpan');
+    }
+
+    function askDeleteCapitalAdd(id) {
+      document.getElementById('confirmHeading').textContent = 'Hapus Riwayat Tambah Modal?';
+      document.getElementById('confirmBody').textContent = 'Catatan tambah modal ini akan dihapus dan perhitungan modal & uang yang ada akan diperbarui.';
+      document.getElementById('confirmOkBtn').textContent = 'Ya, Hapus';
+      confirmAction = () => {
+        capitalAdds = capitalAdds.filter(x => x.id !== id);
+        saveData();
+        renderCapitalAddsList();
+        render();
+        toast('Riwayat tambah modal dihapus');
+      };
+      document.getElementById('confirmBox').classList.remove('hidden');
     }
 
     function renderInitialKasbonList() {
@@ -1141,7 +1341,7 @@
               class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div class="col-span-5 sm:col-span-3">
-            <input type="number" min="0" step="25" value="${Number(item.harga) || 0}"
+            <input type="number" inputmode="numeric" min="0" step="25" value="${Number(item.harga) || 0}"
               oninput="updateSalePresetItem(${idx}, 'harga', this.value)"
               placeholder="Harga (Rp)"
               class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -1260,6 +1460,9 @@
         const monthLoans = cashLoans
           .filter(l => (l.date || '').startsWith(m))
           .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const tambahModalBulanIni = capitalAdds
+          .filter(c => (c.date || '').startsWith(m))
+          .reduce((acc, c) => acc + (Number(c.amount) || 0), 0);
 
         const stokAwalCarry = (m === '2026-01') ? 0 : sisaSusuPrev;
         const sisaModalAwal = sisaModalPrev;
@@ -1377,8 +1580,6 @@
           } else if (l.name) {
             loanPeopleCumul[pKey].name = pLabel;
           }
-          // sign === -1 (kas dipinjam / bayar pinjaman usaha) menambah posisi piutang/mengurangi hutang usaha
-          // sign === +1 (kas meminjam / pengembalian ke kas) mengurangi posisi piutang/menambah hutang usaha
           loanPeopleCumul[pKey].net += (-meta.sign) * amt;
         });
 
@@ -1389,8 +1590,9 @@
         const barangMasuk = stokAwalCarry + masukRowsSum;
         const sisaSusu = barangMasuk - terjualSum;
         const pembayaranModal = cibungurBayar + kandangBayar + cempePotongKandang;
-        const modal = (terjualSum * HPP) + sisaModalAwal - pembayaranModal;
-        const keuntungan = sisaModalAwal + totalPenjualan + annazahBayar - pembayaranModal - modal;
+        const modalTanpaTambahan = (terjualSum * HPP) + sisaModalAwal - pembayaranModal;
+        const modal = modalTanpaTambahan + tambahModalBulanIni;
+        const keuntungan = sisaModalAwal + totalPenjualan + annazahBayar - pembayaranModal - modalTanpaTambahan;
 
         const sisaCibungur = (cibungurQty * HPP) - cibungurBayar;
         const sisaKandang = (kandangQty * HPP) - kandangBayar - cempePotongKandang;
@@ -1409,11 +1611,14 @@
         const sisaKasbonHasan = custMap['mi hasan'] ? custMap['mi hasan'].sisa : 0;
         const totalKasbonAktif = customerList.reduce((acc, c) => acc + (c.sisa > 0 ? c.sisa : 0), 0);
 
-        const uangYangAda = sisaModalAwal + totalPenjualan + annazahBayar - pembayaranModal - totalKasbonAktif + loanCashCumul;
+        const uangYangAda = sisaModalAwal + totalPenjualan + annazahBayar - pembayaranModal - totalKasbonAktif + loanCashCumul + tambahModalBulanIni;
 
         const loanPersonList = Object.values(loanPeopleCumul)
           .map(p => ({ ...p }))
           .sort((a, b) => Math.abs(b.net) - Math.abs(a.net) || a.name.localeCompare(b.name));
+
+        const piutangKas = loanPersonList.reduce((acc, p) => acc + (p.net > 0 ? p.net : 0), 0);
+        const hutangUsaha = loanPersonList.reduce((acc, p) => acc + (p.net < 0 ? Math.abs(p.net) : 0), 0);
 
         const summary = {
           month: m,
@@ -1426,6 +1631,7 @@
           totalPenjualan,
           pembayaranModal,
           modal,
+          tambahModalBulanIni,
           keuntungan,
           sisaKasbonHasan,
           totalKasbonAktif,
@@ -1433,6 +1639,8 @@
           loanCashCumul,
           monthLoans,
           loanPersonList,
+          piutangKas,
+          hutangUsaha,
           uangYangAda,
           suppliers: {
             cibungur: { qty: cibungurQty, bayar: cibungurBayar, sisa: sisaCibungur },
@@ -1614,6 +1822,9 @@
         { label: 'Keuntungan', val: rp(data.keuntungan), bold: true },
         { label: 'Total Seluruh Kasbon Aktif', val: rp(data.totalKasbonAktif), red: data.totalKasbonAktif > 0 },
         { label: 'Kerugian (Hilang+Bonus+Pecah+Annazah)', val: rp(data.kerugian), red: data.kerugian > 0 },
+        { label: 'Piutang Kas (kas dipinjam)', val: rp(data.piutangKas), red: data.piutangKas > 0 },
+        { label: 'Hutang Usaha (kas meminjam)', val: rp(data.hutangUsaha) },
+        { label: 'Tambah Modal (bulan ini)', val: rp(data.tambahModalBulanIni), green: data.tambahModalBulanIni > 0 },
         { label: 'Uang yang Ada', val: rp(data.uangYangAda), bold: true, blue: true }
       ];
 
@@ -2423,7 +2634,7 @@
 
     function askResetData() {
       document.getElementById('confirmHeading').textContent = 'Reset ke Data Awal?';
-      document.getElementById('confirmBody').textContent = 'Semua catatan transaksi, pinjaman kas, dan saldo awal akan dikosongkan.';
+      document.getElementById('confirmBody').textContent = 'Semua catatan transaksi, pinjaman kas, tambah modal, dan saldo awal akan dikosongkan.';
       document.getElementById('confirmOkBtn').textContent = 'Ya, Reset';
       confirmAction = () => {
         const nowIso = new Date().toISOString();
@@ -2439,11 +2650,12 @@
         routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
         initialBalance = { sisaModal: 0, sisaAnnazah: 0, kasbonList: [] };
         cashLoans = [];
+        capitalAdds = [];
         saveData();
         populateBackupSettingsUI();
         populateMonthFilter(getCurrentDeviceMonth());
         render();
-        toast('Data, pinjaman kas, dan saldo awal dikosongkan');
+        toast('Data, pinjaman kas, tambah modal, dan saldo awal dikosongkan');
       };
       document.getElementById('confirmBox').classList.remove('hidden');
     }
@@ -2491,7 +2703,8 @@
         routineCustomers,
         initialBalance,
         salePresets: PRESETS_BY_CAT.sale,
-        cashLoans
+        cashLoans,
+        capitalAdds
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -2513,6 +2726,7 @@
           let nextInitBalance = null;
           let nextSalePresets = null;
           let nextCashLoans = null;
+          let nextCapitalAdds = null;
 
           if (Array.isArray(parsed)) {
             nextEntries = parsed;
@@ -2529,6 +2743,9 @@
             }
             if (Array.isArray(parsed.cashLoans)) {
               nextCashLoans = normalizeCashLoans(parsed.cashLoans);
+            }
+            if (Array.isArray(parsed.capitalAdds)) {
+              nextCapitalAdds = normalizeCapitalAdds(parsed.capitalAdds);
             }
           } else {
             throw new Error('Format salah');
@@ -2566,6 +2783,9 @@
             if (nextCashLoans !== null) {
               cashLoans = nextCashLoans;
             }
+            if (nextCapitalAdds !== null) {
+              capitalAdds = nextCapitalAdds;
+            }
 
             saveData();
             populateBackupSettingsUI();
@@ -2594,6 +2814,8 @@
       populateMonthFilter(getCurrentDeviceMonth());
       const loanDateEl = document.getElementById('loanDateInput');
       if (loanDateEl) loanDateEl.value = getTodayLocalISO();
+      const capitalDateEl = document.getElementById('capitalDateInput');
+      if (capitalDateEl) capitalDateEl.value = getTodayLocalISO();
       render();
     });
 
