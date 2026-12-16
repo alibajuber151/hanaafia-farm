@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hanaafia-cache-v4';
+const CACHE_NAME = 'hanaafia-cache-v5';
 
 const APP_SHELL_URLS = [
   './',
