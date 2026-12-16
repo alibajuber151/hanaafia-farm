@@ -435,12 +435,12 @@
     <!-- ==================== TAB 4: PENGATURAN ==================== -->
     <div id="view-backup" class="hidden space-y-4">
 
-      <!-- KARTU 1: SINKRONISASI GOOGLE SHEETS (SATU ARAH) -->
+      <!-- KARTU 1: SINKRONISASI GOOGLE SHEETS (DUA ARAH) -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-4">
         <div class="pb-3 border-b border-slate-100">
           <h2 class="text-base font-extrabold text-slate-900">Sinkronisasi Google Sheets</h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            Kirim seluruh catatan transaksi beserta riwayat hapus ke Google Sheets secara satu arah. Data lokal tetap aman di perangkat ini.
+            Sinkronkan catatan transaksi dua arah dengan Google Sheets (kirim perubahan lokal &amp; tarik pembaruan terbaru dari server).
           </p>
         </div>
 
@@ -462,10 +462,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
           <button type="button" id="btnSyncNow" onclick="syncToGoogleSheets()"
             class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl inline-flex items-center justify-center gap-2 transition shrink-0">
-            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             <span>Sinkronkan Sekarang</span>
           </button>
-          <p id="syncStatusText" class="text-xs text-slate-500">Siap menyinkronkan data ke Google Sheets.</p>
+          <p id="syncStatusText" class="text-xs text-slate-500">Siap menyinkronkan data dengan Google Sheets.</p>
         </div>
       </div>
 
@@ -1456,7 +1456,13 @@
       let result = null;
 
       for (const m of allMonths) {
-        const monthRows = entries.filter(e => (e.date || '').startsWith(m));
+        const monthRows = entries
+          .filter(e => (e.date || '').startsWith(m))
+          .sort((a, b) => {
+            const dateCmp = String(a.date || '').localeCompare(String(b.date || ''));
+            if (dateCmp !== 0) return dateCmp;
+            return parseUpdatedAtMs(a.updatedAt) - parseUpdatedAtMs(b.updatedAt);
+          });
         const monthLoans = cashLoans
           .filter(l => (l.date || '').startsWith(m))
           .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -2517,8 +2523,122 @@
     }
 
     // =========================================================================
-    // 6. HAPUS, KONFIRMASI, SINKRONISASI SHEETS, EXPORT & BACKUP
+    // 6. HAPUS, KONFIRMASI, SINKRONISASI SHEETS (DUA ARAH), EXPORT & BACKUP
     // =========================================================================
+    function parseUpdatedAtMs(val) {
+      if (!val) return 0;
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const str = String(val).trim();
+      if (!str) return 0;
+      if (/^\d+$/.test(str)) return Number(str) || 0;
+      const ms = Date.parse(str);
+      return isNaN(ms) ? 0 : ms;
+    }
+
+    function normalizeServerSyncEntry(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const id = String(raw.id || '').trim();
+      if (!id) return null;
+      return {
+        id,
+        date: String(raw.date || '').trim(),
+        type: String(raw.type || '').trim(),
+        name: String(raw.name || '').trim(),
+        masuk: Number(raw.masuk) || 0,
+        terjual: Number(raw.terjual) || 0,
+        harga: Number(raw.harga) || 0,
+        total: Number(raw.total) || 0,
+        bayar: Number(raw.bayar) || 0,
+        isKasbon: Boolean(raw.isKasbon),
+        note: String(raw.note || ''),
+        updatedAt: String(raw.updatedAt || '').trim(),
+        deleted: Boolean(raw.deleted)
+      };
+    }
+
+    function mergeSyncedEntriesWithLocal(serverEntriesRaw) {
+      // Ambil state lokal TERBARU tepat saat balasan server tiba
+      const latestActiveMap = new Map();
+      entries.forEach(item => {
+        if (!item || !item.id) return;
+        const id = String(item.id).trim();
+        if (id) latestActiveMap.set(id, item);
+      });
+
+      const latestDeletedMap = new Map();
+      deletedEntries.forEach(item => {
+        if (!item || !item.id) return;
+        const id = String(item.id).trim();
+        if (id) latestDeletedMap.set(id, item);
+      });
+
+      // Gabungkan daftar kandidat lokal terbaru (aktif + terhapus) per ID
+      const mergedMap = new Map();
+      latestDeletedMap.forEach((item, id) => {
+        mergedMap.set(id, { ...item, deleted: true });
+      });
+      latestActiveMap.forEach((item, id) => {
+        const existingDel = mergedMap.get(id);
+        if (!existingDel || parseUpdatedAtMs(item.updatedAt) >= parseUpdatedAtMs(existingDel.updatedAt)) {
+          mergedMap.set(id, { ...item, deleted: false });
+        }
+      });
+
+      // Bandingkan setiap baris dari server berdasarkan updatedAt
+      serverEntriesRaw.forEach(rawSrv => {
+        const srv = normalizeServerSyncEntry(rawSrv);
+        if (!srv) return;
+
+        const localCandidate = mergedMap.get(srv.id);
+        if (!localCandidate) {
+          mergedMap.set(srv.id, srv);
+          return;
+        }
+
+        const localTime = parseUpdatedAtMs(localCandidate.updatedAt);
+        const serverTime = parseUpdatedAtMs(srv.updatedAt);
+
+        if (serverTime > localTime) {
+          if (srv.deleted) {
+            // Entri deleted=true dari server lebih baru: catat di daftar terhapus & pastikan hilang dari aktif
+            const mergedDeleted = {
+              ...localCandidate,
+              ...srv,
+              deleted: true
+            };
+            mergedMap.set(srv.id, mergedDeleted);
+          } else {
+            // Pertahankan field tambahan lokal (jika ada) yang tidak ada kolomnya di Sheets
+            const mergedActive = {
+              ...localCandidate,
+              ...srv
+            };
+            delete mergedActive.deleted;
+            mergedMap.set(srv.id, mergedActive);
+          }
+        }
+      });
+
+      const nextActive = [];
+      const nextDeleted = [];
+
+      mergedMap.forEach(item => {
+        if (item.deleted === true) {
+          nextDeleted.push({
+            ...item,
+            deleted: true
+          });
+        } else {
+          const cleanActive = { ...item };
+          delete cleanActive.deleted;
+          nextActive.push(cleanActive);
+        }
+      });
+
+      entries = nextActive;
+      deletedEntries = nextDeleted;
+    }
+
     function formatSyncEntry(item, isDeleted) {
       return {
         id: String(item.id || ''),
@@ -2532,7 +2652,7 @@
         bayar: Number(item.bayar) || 0,
         isKasbon: Boolean(item.isKasbon),
         note: String(item.note || ''),
-        updatedAt: String(item.updatedAt || new Date().toISOString()),
+        updatedAt: item.updatedAt ? String(item.updatedAt) : '',
         deleted: Boolean(isDeleted)
       };
     }
@@ -2556,12 +2676,20 @@
         return;
       }
 
+      if (navigator.onLine === false) {
+        const offlineMsg = 'Perangkat sedang offline. Data lokal tidak diubah.';
+        if (statusEl) statusEl.textContent = offlineMsg;
+        toast(offlineMsg);
+        return;
+      }
+
       const activePayload = entries.map(item => formatSyncEntry(item, false));
       const deletedPayload = deletedEntries.map(item => formatSyncEntry(item, true));
       const allPayload = [...activePayload, ...deletedPayload];
+      const sentCount = allPayload.length;
 
       if (btnEl) btnEl.disabled = true;
-      if (statusEl) statusEl.textContent = `Mengirim ${allPayload.length} baris ke Google Sheets...`;
+      if (statusEl) statusEl.textContent = `Menyinkronkan ${sentCount} data transaksi dengan Google Sheets...`;
 
       try {
         const response = await fetch(webAppUrl, {
@@ -2570,10 +2698,15 @@
             'Content-Type': 'text/plain'
           },
           body: JSON.stringify({
+            action: 'sync',
             kode: secretCode,
             entries: allPayload
           })
         });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
 
         const rawText = await response.text();
         let resData = null;
@@ -2583,27 +2716,31 @@
           throw new Error('Respons server tidak valid');
         }
 
-        const serverMsg = resData && resData.pesan
-          ? String(resData.pesan)
-          : (resData && resData.berhasil ? 'Sinkronisasi selesai' : 'Sinkronisasi gagal');
-
-        const detailCount = (resData && typeof resData.jumlah_tersimpan !== 'undefined')
-          ? ` (Tersimpan: ${resData.jumlah_tersimpan} / Diterima: ${resData.total_diterima ?? allPayload.length})`
-          : '';
-
-        if (resData && (resData.berhasil === true || resData.status === 'ok' || resData.status === 'success')) {
-          if (statusEl) statusEl.textContent = `${serverMsg}${detailCount}`;
-          toast(serverMsg);
-        } else {
-          if (statusEl) statusEl.textContent = `Gagal: ${serverMsg}${detailCount}`;
-          toast(serverMsg);
+        const isSuccess = resData && (resData.berhasil === true || resData.status === 'berhasil' || resData.status === 'ok' || resData.status === 'success');
+        if (!isSuccess || !Array.isArray(resData.entries)) {
+          const errMsg = (resData && resData.pesan)
+            ? String(resData.pesan)
+            : 'Balasan server tidak valid atau tidak memuat daftar transaksi.';
+          if (statusEl) statusEl.textContent = `Gagal sinkron: ${errMsg} Data lokal tetap aman.`;
+          toast(`Gagal: ${errMsg}`);
+          return;
         }
+
+        const receivedCount = resData.entries.length;
+        mergeSyncedEntriesWithLocal(resData.entries);
+        saveData();
+        populateMonthFilter(getSelectedMonth());
+        render();
+
+        const summaryText = `Sinkron dua arah berhasil • Terkirim: ${sentCount} • Diterima: ${receivedCount}`;
+        if (statusEl) statusEl.textContent = summaryText;
+        toast(summaryText);
       } catch (err) {
-        const offlineMsg = navigator.onLine === false
-          ? 'Perangkat sedang offline. Data lokal tetap aman.'
-          : 'Gagal terhubung ke server. Data lokal tetap aman.';
-        if (statusEl) statusEl.textContent = offlineMsg;
-        toast(offlineMsg);
+        const failMsg = navigator.onLine === false
+          ? 'Perangkat sedang offline. Data lokal tidak diubah.'
+          : 'Gagal sinkron ke server atau balasan tidak valid. Data lokal tidak diubah.';
+        if (statusEl) statusEl.textContent = failMsg;
+        toast(failMsg);
       } finally {
         if (btnEl) btnEl.disabled = false;
       }
@@ -2634,18 +2771,9 @@
 
     function askResetData() {
       document.getElementById('confirmHeading').textContent = 'Reset ke Data Awal?';
-      document.getElementById('confirmBody').textContent = 'Semua catatan transaksi, pinjaman kas, tambah modal, dan saldo awal akan dikosongkan.';
+      document.getElementById('confirmBody').textContent = 'Hanya data di perangkat ini yang dikosongkan. Data di Google Sheets akan kembali saat disinkronkan.';
       document.getElementById('confirmOkBtn').textContent = 'Ya, Reset';
       confirmAction = () => {
-        const nowIso = new Date().toISOString();
-        entries.forEach(item => {
-          deletedEntries = deletedEntries.filter(x => x.id !== item.id);
-          deletedEntries.push({
-            ...item,
-            updatedAt: nowIso,
-            deleted: true
-          });
-        });
         entries = JSON.parse(JSON.stringify(INITIAL_JANUARY_DATA));
         routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
         initialBalance = { sisaModal: 0, sisaAnnazah: 0, kasbonList: [] };
@@ -2655,7 +2783,7 @@
         populateBackupSettingsUI();
         populateMonthFilter(getCurrentDeviceMonth());
         render();
-        toast('Data, pinjaman kas, tambah modal, dan saldo awal dikosongkan');
+        toast('Data di perangkat ini dikosongkan');
       };
       document.getElementById('confirmBox').classList.remove('hidden');
     }
