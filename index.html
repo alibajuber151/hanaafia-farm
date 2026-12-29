@@ -799,6 +799,7 @@
     const PRESETS_KEY = 'hanaafia_farm_presets_v1';
     const LOANS_KEY = 'hanaafia_farm_loans_v1';
     const CAPITAL_KEY = 'hanaafia_farm_capital_v1';
+    const B2_META_KEY = 'hanaafia_farm_b2meta_v1';
     const HPP = 5625;
 
     const MONTH_NAMES_ID = [
@@ -920,6 +921,16 @@
 
     const INITIAL_JANUARY_DATA = [];
 
+    function createDefaultB2Meta() {
+      return {
+        modalAwalUpdatedAt: '',
+        tombolNamaUpdatedAt: '',
+        langgananUpdatedAt: '',
+        deletedCapitalAdds: [],
+        deletedCashLoans: []
+      };
+    }
+
     let entries = [];
     let deletedEntries = [];
     let routineCustomers = [...DEFAULT_ROUTINE_CUSTOMERS];
@@ -931,6 +942,7 @@
     };
     let cashLoans = [];
     let capitalAdds = [];
+    let b2Meta = createDefaultB2Meta();
     let activeCategory = 'sale';
     let confirmAction = null;
     let currentMonthSummary = null;
@@ -1030,7 +1042,8 @@
           name: String(item.name || '').trim(),
           type: LOAN_TYPE_META[item.type] ? item.type : 'lend_out',
           amount: Math.max(0, Number(item.amount) || 0),
-          note: String(item.note || '').trim()
+          note: String(item.note || '').trim(),
+          updatedAt: item.updatedAt ? String(item.updatedAt).trim() : ''
         }));
     }
 
@@ -1042,8 +1055,46 @@
           id: String(item.id || ('cap-' + Date.now() + '-' + idx)),
           date: String(item.date || ''),
           amount: Math.max(0, Number(item.amount) || 0),
-          note: String(item.note || '').trim()
+          note: String(item.note || '').trim(),
+          updatedAt: item.updatedAt ? String(item.updatedAt).trim() : ''
         }));
+    }
+
+    function normalizeB2Meta(raw) {
+      const obj = (raw && typeof raw === 'object') ? raw : {};
+      const delCap = Array.isArray(obj.deletedCapitalAdds)
+        ? obj.deletedCapitalAdds
+            .filter(item => item && typeof item === 'object' && item.id)
+            .map(item => ({
+              id: String(item.id).trim(),
+              date: String(item.date || ''),
+              amount: Math.max(0, Number(item.amount) || 0),
+              note: String(item.note || '').trim(),
+              updatedAt: item.updatedAt ? String(item.updatedAt).trim() : '',
+              deleted: true
+            }))
+        : [];
+      const delLoans = Array.isArray(obj.deletedCashLoans)
+        ? obj.deletedCashLoans
+            .filter(item => item && typeof item === 'object' && item.id)
+            .map(item => ({
+              id: String(item.id).trim(),
+              date: String(item.date || ''),
+              name: String(item.name || '').trim(),
+              type: LOAN_TYPE_META[item.type] ? item.type : 'lend_out',
+              amount: Math.max(0, Number(item.amount) || 0),
+              note: String(item.note || '').trim(),
+              updatedAt: item.updatedAt ? String(item.updatedAt).trim() : '',
+              deleted: true
+            }))
+        : [];
+      return {
+        modalAwalUpdatedAt: obj.modalAwalUpdatedAt ? String(obj.modalAwalUpdatedAt).trim() : '',
+        tombolNamaUpdatedAt: obj.tombolNamaUpdatedAt ? String(obj.tombolNamaUpdatedAt).trim() : '',
+        langgananUpdatedAt: obj.langgananUpdatedAt ? String(obj.langgananUpdatedAt).trim() : '',
+        deletedCapitalAdds: delCap,
+        deletedCashLoans: delLoans
+      };
     }
 
     function loadData() {
@@ -1090,6 +1141,12 @@
         if (rawCapital) {
           capitalAdds = normalizeCapitalAdds(JSON.parse(rawCapital));
         }
+        const rawB2Meta = localStorage.getItem(B2_META_KEY);
+        if (rawB2Meta) {
+          b2Meta = normalizeB2Meta(JSON.parse(rawB2Meta));
+        } else {
+          b2Meta = createDefaultB2Meta();
+        }
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -1108,6 +1165,7 @@
       PRESETS_BY_CAT.sale = JSON.parse(JSON.stringify(DEFAULT_SALE_PRESETS));
       cashLoans = [];
       capitalAdds = [];
+      b2Meta = createDefaultB2Meta();
       saveData();
     }
 
@@ -1120,6 +1178,7 @@
         localStorage.setItem(PRESETS_KEY, JSON.stringify(PRESETS_BY_CAT.sale));
         localStorage.setItem(LOANS_KEY, JSON.stringify(cashLoans));
         localStorage.setItem(CAPITAL_KEY, JSON.stringify(capitalAdds));
+        localStorage.setItem(B2_META_KEY, JSON.stringify(b2Meta));
       } catch (e) {
         toast('Gagal menyimpan ke memori browser');
       }
@@ -1165,6 +1224,7 @@
       const annazahEl = document.getElementById('initSisaAnnazahInput');
       initialBalance.sisaModal = Number(modalEl ? modalEl.value : 0) || 0;
       initialBalance.sisaAnnazah = Number(annazahEl ? annazahEl.value : 0) || 0;
+      b2Meta.modalAwalUpdatedAt = new Date().toISOString();
       saveData();
       render();
     }
@@ -1221,11 +1281,16 @@
         return;
       }
 
+      const nowIso = new Date().toISOString();
+      const finalId = 'cap-' + Date.now();
+      b2Meta.deletedCapitalAdds = b2Meta.deletedCapitalAdds.filter(x => x.id !== finalId);
+
       capitalAdds.push({
-        id: 'cap-' + Date.now(),
+        id: finalId,
         date,
         amount,
-        note
+        note,
+        updatedAt: nowIso
       });
 
       if (amtEl) amtEl.value = '';
@@ -1247,6 +1312,16 @@
       document.getElementById('confirmBody').textContent = 'Catatan tambah modal ini akan dihapus dan perhitungan modal & uang yang ada akan diperbarui.';
       document.getElementById('confirmOkBtn').textContent = 'Ya, Hapus';
       confirmAction = () => {
+        const targetItem = capitalAdds.find(x => x.id === id);
+        if (targetItem) {
+          const deletedCopy = {
+            ...targetItem,
+            updatedAt: new Date().toISOString(),
+            deleted: true
+          };
+          b2Meta.deletedCapitalAdds = b2Meta.deletedCapitalAdds.filter(x => x.id !== id);
+          b2Meta.deletedCapitalAdds.push(deletedCopy);
+        }
         capitalAdds = capitalAdds.filter(x => x.id !== id);
         saveData();
         renderCapitalAddsList();
@@ -1295,6 +1370,7 @@
 
     function addInitialKasbonRow() {
       initialBalance.kasbonList.push({ name: '', amount: 0 });
+      b2Meta.modalAwalUpdatedAt = new Date().toISOString();
       saveData();
       renderInitialKasbonList();
     }
@@ -1306,12 +1382,14 @@
       } else if (field === 'amount') {
         initialBalance.kasbonList[index].amount = Number(value) || 0;
       }
+      b2Meta.modalAwalUpdatedAt = new Date().toISOString();
       saveData();
       render();
     }
 
     function removeInitialKasbonRow(index) {
       initialBalance.kasbonList.splice(index, 1);
+      b2Meta.modalAwalUpdatedAt = new Date().toISOString();
       saveData();
       renderInitialKasbonList();
       render();
@@ -1366,6 +1444,7 @@
 
     function addSalePresetRow() {
       PRESETS_BY_CAT.sale.push({ name: '', harga: 8000, isKasbon: false });
+      b2Meta.tombolNamaUpdatedAt = new Date().toISOString();
       saveData();
       renderSalePresetsManager();
       if (activeCategory === 'sale') renderPresetChips('sale');
@@ -1380,12 +1459,14 @@
       } else if (field === 'isKasbon') {
         PRESETS_BY_CAT.sale[index].isKasbon = Boolean(value);
       }
+      b2Meta.tombolNamaUpdatedAt = new Date().toISOString();
       saveData();
       if (activeCategory === 'sale') renderPresetChips('sale');
     }
 
     function removeSalePresetRow(index) {
       PRESETS_BY_CAT.sale.splice(index, 1);
+      b2Meta.tombolNamaUpdatedAt = new Date().toISOString();
       saveData();
       renderSalePresetsManager();
       if (activeCategory === 'sale') renderPresetChips('sale');
@@ -1408,6 +1489,7 @@
         routineCustomers.push(key);
         toast(`${labelName} masuk ke Langganan Rutin`);
       }
+      b2Meta.langgananUpdatedAt = new Date().toISOString();
       saveData();
       render();
     }
@@ -1993,13 +2075,18 @@
         return;
       }
 
+      const nowIso = new Date().toISOString();
+      const finalId = 'loan-' + Date.now();
+      b2Meta.deletedCashLoans = b2Meta.deletedCashLoans.filter(x => x.id !== finalId);
+
       cashLoans.push({
-        id: 'loan-' + Date.now(),
+        id: finalId,
         date,
         name: toTitleCase(name),
         type,
         amount,
-        note
+        note,
+        updatedAt: nowIso
       });
 
       document.getElementById('loanNameInput').value = '';
@@ -2021,6 +2108,16 @@
       document.getElementById('confirmBody').textContent = 'Baris pinjaman kas ini akan dihapus dan Uang yang Ada akan dihitung ulang.';
       document.getElementById('confirmOkBtn').textContent = 'Ya, Hapus';
       confirmAction = () => {
+        const targetItem = cashLoans.find(x => x.id === id);
+        if (targetItem) {
+          const deletedCopy = {
+            ...targetItem,
+            updatedAt: new Date().toISOString(),
+            deleted: true
+          };
+          b2Meta.deletedCashLoans = b2Meta.deletedCashLoans.filter(x => x.id !== id);
+          b2Meta.deletedCashLoans.push(deletedCopy);
+        }
         cashLoans = cashLoans.filter(x => x.id !== id);
         saveData();
         render();
@@ -2473,16 +2570,19 @@
       const terjual = activeCategory !== 'stock_in' ? qty : 0;
       const total = (activeCategory === 'sale' || activeCategory === 'non_sale') ? (terjual * harga) : 0;
 
+      const nowIso = new Date().toISOString();
+
       // Update status langganan rutin pelanggan jika dicentang
       if (activeCategory === 'sale' && key && key !== 'umum') {
         if (isRoutine && !isRoutineCustomer(key)) {
           routineCustomers.push(key);
+          b2Meta.langgananUpdatedAt = nowIso;
         } else if (!isRoutine && isRoutineCustomer(key) && isKasbon) {
           routineCustomers = routineCustomers.filter(k => k !== key);
+          b2Meta.langgananUpdatedAt = nowIso;
         }
       }
 
-      const nowIso = new Date().toISOString();
       const finalId = id || ('tx-' + Date.now());
 
       const record = {
@@ -2533,6 +2633,90 @@
       if (/^\d+$/.test(str)) return Number(str) || 0;
       const ms = Date.parse(str);
       return isNaN(ms) ? 0 : ms;
+    }
+
+    function isDefaultInitialBalance(ib) {
+      const norm = normalizeInitialBalance(ib);
+      if (norm.sisaModal !== 0 || norm.sisaAnnazah !== 0) return false;
+      const nonEmptyKasbon = norm.kasbonList.filter(k => k.name.trim() !== '' || k.amount !== 0);
+      return nonEmptyKasbon.length === 0;
+    }
+
+    function isDefaultSalePresets(list) {
+      const norm = normalizeSalePresets(list);
+      if (norm.length === 0) return true;
+      if (norm.length !== DEFAULT_SALE_PRESETS.length) return false;
+      return norm.every((item, idx) => {
+        const def = DEFAULT_SALE_PRESETS[idx];
+        return item.name === def.name &&
+               (Number(item.harga) || 0) === (Number(def.harga) || 0) &&
+               Boolean(item.isKasbon) === Boolean(def.isKasbon);
+      });
+    }
+
+    function isDefaultRoutineCustomers(list) {
+      if (!Array.isArray(list) || list.length === 0) return true;
+      const norm = list.map(customerKey).filter(Boolean);
+      if (norm.length === 0) return true;
+      if (norm.length !== DEFAULT_ROUTINE_CUSTOMERS.length) return false;
+      return norm.every((k, idx) => k === DEFAULT_ROUTINE_CUSTOMERS[idx]);
+    }
+
+    function buildB2PengaturanPayload() {
+      const list = [];
+
+      const modalAwalTime = parseUpdatedAtMs(b2Meta.modalAwalUpdatedAt);
+      if (modalAwalTime > 0 || !isDefaultInitialBalance(initialBalance)) {
+        list.push({
+          id: 'modalAwal',
+          data: JSON.stringify(normalizeInitialBalance(initialBalance)),
+          updatedAt: b2Meta.modalAwalUpdatedAt ? String(b2Meta.modalAwalUpdatedAt) : ''
+        });
+      }
+
+      const tombolNamaTime = parseUpdatedAtMs(b2Meta.tombolNamaUpdatedAt);
+      if (tombolNamaTime > 0 || !isDefaultSalePresets(PRESETS_BY_CAT.sale)) {
+        list.push({
+          id: 'tombolNama',
+          data: JSON.stringify(normalizeSalePresets(PRESETS_BY_CAT.sale)),
+          updatedAt: b2Meta.tombolNamaUpdatedAt ? String(b2Meta.tombolNamaUpdatedAt) : ''
+        });
+      }
+
+      const langgananTime = parseUpdatedAtMs(b2Meta.langgananUpdatedAt);
+      if (langgananTime > 0 || !isDefaultRoutineCustomers(routineCustomers)) {
+        list.push({
+          id: 'langganan',
+          data: JSON.stringify(routineCustomers.map(customerKey)),
+          updatedAt: b2Meta.langgananUpdatedAt ? String(b2Meta.langgananUpdatedAt) : ''
+        });
+      }
+
+      return list;
+    }
+
+    function formatSyncCapitalAdd(item, isDeleted) {
+      return {
+        id: String(item.id || ''),
+        date: String(item.date || ''),
+        amount: Math.max(0, Number(item.amount) || 0),
+        note: String(item.note || ''),
+        updatedAt: item.updatedAt ? String(item.updatedAt) : '',
+        deleted: Boolean(isDeleted)
+      };
+    }
+
+    function formatSyncCashLoan(item, isDeleted) {
+      return {
+        id: String(item.id || ''),
+        date: String(item.date || ''),
+        name: String(item.name || ''),
+        type: LOAN_TYPE_META[item.type] ? item.type : 'lend_out',
+        amount: Math.max(0, Number(item.amount) || 0),
+        note: String(item.note || ''),
+        updatedAt: item.updatedAt ? String(item.updatedAt) : '',
+        deleted: Boolean(isDeleted)
+      };
     }
 
     function normalizeServerSyncEntry(raw) {
@@ -2639,6 +2823,241 @@
       deletedEntries = nextDeleted;
     }
 
+    function mergeSyncedPengaturanWithLocal(serverPengaturanRaw) {
+      if (!Array.isArray(serverPengaturanRaw)) return;
+
+      serverPengaturanRaw.forEach(row => {
+        if (!row || typeof row !== 'object') return;
+        const id = String(row.id || '').trim();
+        if (!id) return;
+
+        let parsedData = row.data;
+        if (typeof parsedData === 'string') {
+          const trimmed = parsedData.trim();
+          if (!trimmed) return;
+          try {
+            parsedData = JSON.parse(trimmed);
+          } catch (e) {
+            return;
+          }
+        }
+        if (parsedData === null || parsedData === undefined) return;
+
+        const serverUpdatedAt = row.updatedAt ? String(row.updatedAt).trim() : '';
+        const serverTime = parseUpdatedAtMs(serverUpdatedAt);
+
+        if (id === 'modalAwal') {
+          const localTime = parseUpdatedAtMs(b2Meta.modalAwalUpdatedAt);
+          if (serverTime > localTime || (localTime === 0 && serverTime === 0)) {
+            initialBalance = normalizeInitialBalance(parsedData);
+            b2Meta.modalAwalUpdatedAt = serverUpdatedAt;
+          }
+        } else if (id === 'tombolNama') {
+          const localTime = parseUpdatedAtMs(b2Meta.tombolNamaUpdatedAt);
+          if (serverTime > localTime || (localTime === 0 && serverTime === 0)) {
+            PRESETS_BY_CAT.sale = normalizeSalePresets(parsedData);
+            b2Meta.tombolNamaUpdatedAt = serverUpdatedAt;
+          }
+        } else if (id === 'langganan') {
+          const localTime = parseUpdatedAtMs(b2Meta.langgananUpdatedAt);
+          if (serverTime > localTime || (localTime === 0 && serverTime === 0)) {
+            if (Array.isArray(parsedData)) {
+              routineCustomers = parsedData.map(customerKey);
+              b2Meta.langgananUpdatedAt = serverUpdatedAt;
+            }
+          }
+        }
+      });
+    }
+
+    function normalizeServerCapitalAdd(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const id = String(raw.id || '').trim();
+      if (!id) return null;
+      return {
+        id,
+        date: String(raw.date || '').trim(),
+        amount: Math.max(0, Number(raw.amount) || 0),
+        note: String(raw.note || ''),
+        updatedAt: String(raw.updatedAt || '').trim(),
+        deleted: Boolean(raw.deleted)
+      };
+    }
+
+    function mergeSyncedCapitalAddsWithLocal(serverCapRaw) {
+      if (!Array.isArray(serverCapRaw)) return;
+
+      const latestActiveMap = new Map();
+      capitalAdds.forEach(item => {
+        if (!item || !item.id) return;
+        const id = String(item.id).trim();
+        if (id) latestActiveMap.set(id, item);
+      });
+
+      const latestDeletedMap = new Map();
+      b2Meta.deletedCapitalAdds.forEach(item => {
+        if (!item || !item.id) return;
+        const id = String(item.id).trim();
+        if (id) latestDeletedMap.set(id, item);
+      });
+
+      const mergedMap = new Map();
+      latestDeletedMap.forEach((item, id) => {
+        mergedMap.set(id, { ...item, deleted: true });
+      });
+      latestActiveMap.forEach((item, id) => {
+        const existingDel = mergedMap.get(id);
+        if (!existingDel || parseUpdatedAtMs(item.updatedAt) >= parseUpdatedAtMs(existingDel.updatedAt)) {
+          mergedMap.set(id, { ...item, deleted: false });
+        }
+      });
+
+      serverCapRaw.forEach(rawSrv => {
+        const srv = normalizeServerCapitalAdd(rawSrv);
+        if (!srv) return;
+
+        const localCandidate = mergedMap.get(srv.id);
+        if (!localCandidate) {
+          mergedMap.set(srv.id, srv);
+          return;
+        }
+
+        const localTime = parseUpdatedAtMs(localCandidate.updatedAt);
+        const serverTime = parseUpdatedAtMs(srv.updatedAt);
+
+        if (serverTime > localTime) {
+          if (srv.deleted) {
+            mergedMap.set(srv.id, {
+              ...localCandidate,
+              ...srv,
+              deleted: true
+            });
+          } else {
+            const mergedActive = {
+              ...localCandidate,
+              ...srv
+            };
+            delete mergedActive.deleted;
+            mergedMap.set(srv.id, mergedActive);
+          }
+        }
+      });
+
+      const nextActive = [];
+      const nextDeleted = [];
+
+      mergedMap.forEach(item => {
+        if (item.deleted === true) {
+          nextDeleted.push({
+            ...item,
+            deleted: true
+          });
+        } else {
+          const cleanActive = { ...item };
+          delete cleanActive.deleted;
+          nextActive.push(cleanActive);
+        }
+      });
+
+      capitalAdds = nextActive;
+      b2Meta.deletedCapitalAdds = nextDeleted;
+    }
+
+    function normalizeServerCashLoan(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const id = String(raw.id || '').trim();
+      if (!id) return null;
+      return {
+        id,
+        date: String(raw.date || '').trim(),
+        name: String(raw.name || '').trim(),
+        type: LOAN_TYPE_META[raw.type] ? raw.type : 'lend_out',
+        amount: Math.max(0, Number(raw.amount) || 0),
+        note: String(raw.note || ''),
+        updatedAt: String(raw.updatedAt || '').trim(),
+        deleted: Boolean(raw.deleted)
+      };
+    }
+
+    function mergeSyncedCashLoansWithLocal(serverLoansRaw) {
+      if (!Array.isArray(serverLoansRaw)) return;
+
+      const latestActiveMap = new Map();
+      cashLoans.forEach(item => {
+        if (!item || !item.id) return;
+        const id = String(item.id).trim();
+        if (id) latestActiveMap.set(id, item);
+      });
+
+      const latestDeletedMap = new Map();
+      b2Meta.deletedCashLoans.forEach(item => {
+        if (!item || !item.id) return;
+        const id = String(item.id).trim();
+        if (id) latestDeletedMap.set(id, item);
+      });
+
+      const mergedMap = new Map();
+      latestDeletedMap.forEach((item, id) => {
+        mergedMap.set(id, { ...item, deleted: true });
+      });
+      latestActiveMap.forEach((item, id) => {
+        const existingDel = mergedMap.get(id);
+        if (!existingDel || parseUpdatedAtMs(item.updatedAt) >= parseUpdatedAtMs(existingDel.updatedAt)) {
+          mergedMap.set(id, { ...item, deleted: false });
+        }
+      });
+
+      serverLoansRaw.forEach(rawSrv => {
+        const srv = normalizeServerCashLoan(rawSrv);
+        if (!srv) return;
+
+        const localCandidate = mergedMap.get(srv.id);
+        if (!localCandidate) {
+          mergedMap.set(srv.id, srv);
+          return;
+        }
+
+        const localTime = parseUpdatedAtMs(localCandidate.updatedAt);
+        const serverTime = parseUpdatedAtMs(srv.updatedAt);
+
+        if (serverTime > localTime) {
+          if (srv.deleted) {
+            mergedMap.set(srv.id, {
+              ...localCandidate,
+              ...srv,
+              deleted: true
+            });
+          } else {
+            const mergedActive = {
+              ...localCandidate,
+              ...srv
+            };
+            delete mergedActive.deleted;
+            mergedMap.set(srv.id, mergedActive);
+          }
+        }
+      });
+
+      const nextActive = [];
+      const nextDeleted = [];
+
+      mergedMap.forEach(item => {
+        if (item.deleted === true) {
+          nextDeleted.push({
+            ...item,
+            deleted: true
+          });
+        } else {
+          const cleanActive = { ...item };
+          delete cleanActive.deleted;
+          nextActive.push(cleanActive);
+        }
+      });
+
+      cashLoans = nextActive;
+      b2Meta.deletedCashLoans = nextDeleted;
+    }
+
     function formatSyncEntry(item, isDeleted) {
       return {
         id: String(item.id || ''),
@@ -2688,6 +3107,16 @@
       const allPayload = [...activePayload, ...deletedPayload];
       const sentCount = allPayload.length;
 
+      const pengaturanPayload = buildB2PengaturanPayload();
+      const capitalAddsPayload = [
+        ...capitalAdds.map(item => formatSyncCapitalAdd(item, false)),
+        ...b2Meta.deletedCapitalAdds.map(item => formatSyncCapitalAdd(item, true))
+      ];
+      const cashLoansPayload = [
+        ...cashLoans.map(item => formatSyncCashLoan(item, false)),
+        ...b2Meta.deletedCashLoans.map(item => formatSyncCashLoan(item, true))
+      ];
+
       if (btnEl) btnEl.disabled = true;
       if (statusEl) statusEl.textContent = `Menyinkronkan ${sentCount} data transaksi dengan Google Sheets...`;
 
@@ -2700,7 +3129,10 @@
           body: JSON.stringify({
             action: 'sync',
             kode: secretCode,
-            entries: allPayload
+            entries: allPayload,
+            pengaturan: pengaturanPayload,
+            capitalAdds: capitalAddsPayload,
+            cashLoans: cashLoansPayload
           })
         });
 
@@ -2728,7 +3160,20 @@
 
         const receivedCount = resData.entries.length;
         mergeSyncedEntriesWithLocal(resData.entries);
+
+        if (Array.isArray(resData.pengaturan)) {
+          mergeSyncedPengaturanWithLocal(resData.pengaturan);
+        }
+        if (Array.isArray(resData.capitalAdds)) {
+          mergeSyncedCapitalAddsWithLocal(resData.capitalAdds);
+        }
+        if (Array.isArray(resData.cashLoans)) {
+          mergeSyncedCashLoansWithLocal(resData.cashLoans);
+        }
+
         saveData();
+        populateBackupSettingsUI();
+        if (activeCategory === 'sale') renderPresetChips('sale');
         populateMonthFilter(getSelectedMonth());
         render();
 
@@ -2779,6 +3224,7 @@
         initialBalance = { sisaModal: 0, sisaAnnazah: 0, kasbonList: [] };
         cashLoans = [];
         capitalAdds = [];
+        b2Meta = createDefaultB2Meta();
         saveData();
         populateBackupSettingsUI();
         populateMonthFilter(getCurrentDeviceMonth());
@@ -2901,22 +3347,48 @@
 
             if (nextRoutine !== null) {
               routineCustomers = nextRoutine;
+              b2Meta.langgananUpdatedAt = nowIso;
             }
             if (nextInitBalance !== null) {
               initialBalance = nextInitBalance;
+              b2Meta.modalAwalUpdatedAt = nowIso;
             }
             if (nextSalePresets !== null) {
               PRESETS_BY_CAT.sale = nextSalePresets;
+              b2Meta.tombolNamaUpdatedAt = nowIso;
             }
             if (nextCashLoans !== null) {
-              cashLoans = nextCashLoans;
+              const restoredLoanIds = new Set();
+              cashLoans = nextCashLoans.map(item => {
+                const copy = {
+                  ...item,
+                  updatedAt: nowIso
+                };
+                if (copy.id) {
+                  restoredLoanIds.add(String(copy.id));
+                }
+                return copy;
+              });
+              b2Meta.deletedCashLoans = b2Meta.deletedCashLoans.filter(d => !restoredLoanIds.has(String(d.id)));
             }
             if (nextCapitalAdds !== null) {
-              capitalAdds = nextCapitalAdds;
+              const restoredCapIds = new Set();
+              capitalAdds = nextCapitalAdds.map(item => {
+                const copy = {
+                  ...item,
+                  updatedAt: nowIso
+                };
+                if (copy.id) {
+                  restoredCapIds.add(String(copy.id));
+                }
+                return copy;
+              });
+              b2Meta.deletedCapitalAdds = b2Meta.deletedCapitalAdds.filter(d => !restoredCapIds.has(String(d.id)));
             }
 
             saveData();
             populateBackupSettingsUI();
+            if (activeCategory === 'sale') renderPresetChips('sale');
             populateMonthFilter(getCurrentDeviceMonth());
             render();
             toast('Data berhasil dipulihkan');
